@@ -222,7 +222,7 @@ function HomePage() {
         </h1>
 
         <p class="bloom-tagline">
-          Handcrafted Android mods, realistic patches &amp; creator tools — blossoming with clean design and smooth performance.
+          Play More Pay Less, Premium Games and Apps Mods. 
         </p>
 
         <div class="bloom-actions">
