@@ -1,95 +1,84 @@
+// pages/rcswipe.js
+
 function RcSWIPEPage() {
+  const ui = window.StarkComponents;
+  const screenshots = [
+    'assets/img/img_rcswipe_1.jpg',
+    'assets/img/img_rcswipe_2.jpg',
+    'assets/img/img_rcswipe_3.jpg',
+    'assets/img/img_rcswipe_4.jpg'
+  ];
+
+  const breadcrumb = ui ? ui.renderBreadcrumb('RC SWIPE V1') : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC SWIPE Realistic V1', 'rcswipe-gallery') : '';
+  const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
+
   return `
-  <div class="max-w-4xl mx-auto animate-fade-in pb-20">
-      
-    <!-- Back Link -->
-    <div class="mb-6">
-      <a href="/" class="inline-flex items-center gap-2 text-slate-500 hover:text-blue-600 transition" data-link>
-        <span class="material-icons text-sm">arrow_back</span> Back to Home
-      </a>
-    </div>
+  <div class="max-w-4xl mx-auto pb-8">
+    ${breadcrumb}
 
-    <!-- Header Info -->
-    <div class="flex items-center gap-4 mb-8">
-      <img src="assets/icons/icon_rcswipe.png"
-           class="w-20 h-20 rounded-2xl shadow-lg"
-           onerror="this.src='https://placehold.co/80?text=RCSWIPE'">
-      <div>
-        <h1 class="text-3xl font-bold">RC SWIPE Realistic V1</h1>
-        <div class="flex gap-2 mt-2">
-          <span class="px-2 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 text-xs font-bold rounded">v1.9</span>
-          <span class="px-2 py-0.5 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs font-bold rounded">Free</span>
-          <span class="px-2 py-0.5 bg-blue-100 dark:bg-red-900 text-blue-700 dark:text-blue-300 text-xs font-bold rounded">Anti-ban</span>
-        </div>
-      </div>
-    </div>
+    <!-- PRODUCT HEADER -->
+    <section class="stark-panel p-6 sm:p-8 mb-8">
+      <div class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5">
+        <img src="assets/icons/icon_rcswipe.png"
+             alt="RC SWIPE Realistic V1"
+             class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-[#3F4147] object-cover flex-shrink-0"
+             onerror="this.src='https://placehold.co/96/1E1F22/B5BAC1?text=RCSWIPE'">
 
-    <!-- SCREENSHOTS -->
-    <div class="app-card p-4 rounded-2xl mb-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-      <h3 class="font-bold text-lg mb-4 px-2">Gameplay Screenshots</h3>
-      
-      <div class="screenshot-carousel rounded-xl overflow-hidden shadow-lg aspect-video relative group">
-        <div class="screenshot-carousel-track h-full flex transition-transform duration-300">
-          <div class="screenshot-carousel-slide min-w-full h-full">
-            <img src="assets/img/img_rcswipe_1.jpg" class="w-full h-full object-cover" loading="lazy" alt="Screenshot 1" />
-          </div>
-          <div class="screenshot-carousel-slide min-w-full h-full">
-            <img src="assets/img/img_rcswipe_2.jpg" class="w-full h-full object-cover" loading="lazy" alt="Screenshot 2" />
-          </div>
-          <div class="screenshot-carousel-slide min-w-full h-full">
-            <img src="assets/img/img_rcswipe_3.jpg" class="w-full h-full object-cover" loading="lazy" alt="Screenshot 3" />
-          </div>
-          <div class="screenshot-carousel-slide min-w-full h-full">
-            <img src="assets/img/img_rcswipe_4.jpg" class="w-full h-full object-cover" loading="lazy" alt="Screenshot 4" />
+        <div class="flex-1 min-w-0">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#F2F3F5]">
+            RC SWIPE Realistic V1
+          </h1>
+          <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+            <span class="stark-badge stark-badge-accent">v1.9</span>
+            <span class="stark-badge stark-badge-success">Free</span>
+            <span class="stark-badge">Anti-ban</span>
           </div>
         </div>
-
-        <button class="screenshot-carousel-nav prev absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full cursor-pointer z-10">
-          <span class="material-icons">chevron_left</span>
-        </button>
-        <button class="screenshot-carousel-nav next absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 rounded-full cursor-pointer z-10">
-          <span class="material-icons">chevron_right</span>
-        </button>
-
-        <!-- dots will be injected by JS -->
-        <div class="screenshot-carousel-indicators"></div>
       </div>
-    </div>
+    </section>
 
-    <div class="grid md:grid-cols-2 gap-6">
-        
-      <!-- Features -->
-      <div class="app-card p-6 rounded-2xl">
-        <h3 class="text-xl font-bold mb-4">Mod Features</h3>
-        <ul class="space-y-3 text-slate-600 dark:text-slate-300">
-          <li class="flex items-start gap-3"><span class="material-icons text-green-500 mt-1">check_circle</span><span>Realistic ODI Jerseys</span></li>
-          <li class="flex items-start gap-3"><span class="material-icons text-green-500 mt-1">check_circle</span><span>Realistic IPL Jerseys</span></li>
-          <li class="flex items-start gap-3"><span class="material-icons text-green-500 mt-1">check_circle</span><span>Realistic TEST Jerseys</span></li>
-          <li class="flex items-start gap-3"><span class="material-icons text-green-500 mt-1">check_circle</span><span>Realistic T20 Jerseys</span></li>
-          <li class="flex items-start gap-3"><span class="material-icons text-green-500 mt-1">check_circle</span><span>Realistic PSL Jerseys</span></li>
+    <!-- SCREENSHOT GALLERY -->
+    <section class="mb-8">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-[#F2F3F5]">Gameplay Screenshots</h2>
+        <span class="text-xs text-[#949BA4]">Click any image to enlarge</span>
+      </div>
+      ${galleryHtml}
+    </section>
+
+    <!-- FEATURES & DOWNLOAD -->
+    <div class="grid md:grid-cols-2 gap-5">
+      <div class="stark-card p-6">
+        <h3 class="text-base font-bold mb-4 text-[#F2F3F5]">Mod Features</h3>
+        <ul class="space-y-3">
+          ${feat('Realistic ODI Jerseys')}
+          ${feat('Realistic IPL Jerseys')}
+          ${feat('Realistic TEST Jerseys')}
+          ${feat('Realistic T20 Jerseys')}
+          ${feat('Realistic PSL Jerseys')}
         </ul>
       </div>
 
-      <!-- Download + Applying Process -->
-      <div class="app-card p-6 rounded-2xl flex flex-col justify-between bg-slate-900 text-white shadow-xl">
+      <div class="stark-card p-6 flex flex-col justify-between gap-6">
         <div>
-          <h3 class="text-xl font-bold mb-2 text-white">Free Download</h3>
-          <p class="text-slate-400 text-sm mb-6">
-            This mod is completely free. Click below to download directly.
+          <h3 class="text-base font-bold mb-2 text-[#F2F3F5]">Free Download</h3>
+          <p class="text-sm text-[#B5BAC1] leading-relaxed">
+            This mod is completely free. Click below to download directly or watch the applying guide.
           </p>
         </div>
-        
-        <div class="space-y-3">
-          <!-- Download button -->
-          <a href="https://dupload.net/yrragjqs2mkp" target="_blank"
-             class="w-full py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl font-bold shadow-lg transition transform hover:-translate-y-1 flex items-center justify-center gap-2">
-            <span class="material-icons">download</span> Download Patch
+
+        <div class="space-y-2.5">
+          <a href="https://dupload.net/yrragjqs2mkp" target="_blank" rel="noopener noreferrer"
+             class="stark-btn-primary w-full py-3 text-sm">
+            <span class="material-icons text-[18px]">download</span>
+            <span>Download Patch</span>
           </a>
 
-          <!-- Applying Process (YouTube themed) -->
-          <a href="https://youtu.be/--gF9XH7EnE" target="_blank"
-             class="w-full py-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold shadow-lg transition transform hover:-translate-y-1 flex items-center justify-center gap-2">
-            <span class="material-icons">ondemand_video</span> Applying Process
+          <a href="https://youtu.be/--gF9XH7EnE" target="_blank" rel="noopener noreferrer"
+             class="w-full py-3 bg-[#DA373C] hover:bg-[#C12D32] text-white rounded-lg font-semibold text-sm transition-colors flex items-center justify-center gap-2">
+            <span class="material-icons text-[18px]">ondemand_video</span>
+            <span>Applying Process</span>
           </a>
         </div>
       </div>
@@ -98,5 +87,4 @@ function RcSWIPEPage() {
   `;
 }
 
-// Router ke liye
 window.RcSWIPEPage = RcSWIPEPage;

@@ -60,7 +60,7 @@ try {
   console.warn("Cached user parse error:", e);
 }
 
-// --- 4. AUTH UI (Synced Desktop & Mobile) ---
+// --- 4. AUTH UI (Synced Desktop & Mobile, Discord Dark) ---
 function updateAuthUI(user) {
   const desktopContainer = document.getElementById("auth-container");
   const mobileContainer  = document.getElementById("mobile-auth-container");
@@ -72,20 +72,20 @@ function updateAuthUI(user) {
     if (effectiveUser) {
       const firstName = effectiveUser.displayName ? effectiveUser.displayName.split(" ")[0] : "User";
       desktopContainer.innerHTML = `
-        <button onclick="window.router && window.router.navigateTo('/profile')"
-          class="flex items-center gap-2 bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 py-1.5 px-3 rounded-full border border-black/5 dark:border-white/10 transition-all active:scale-95 group text-xs font-semibold"
+        <button type="button" onclick="window.router && window.router.navigateTo('/profile')"
+          class="flex items-center gap-2 bg-[#313338] hover:bg-[#383A40] h-9 px-3 rounded-lg border border-[#3F4147] transition-colors text-xs font-semibold text-[#F2F3F5]"
           title="My Profile">
-          <img src="${effectiveUser.photoURL || '/assets/icons/default_user.png'}"
-               class="w-5 h-5 rounded-full object-cover border border-white/50 dark:border-slate-700"
+          <img src="${effectiveUser.photoURL || '/assets/icons/stark-32.png'}"
+               class="w-5 h-5 rounded-full object-cover border border-[#3F4147]"
                onerror="this.src='/assets/icons/stark-32.png'">
-          <span class="max-w-[85px] truncate text-slate-800 dark:text-slate-200">${firstName}</span>
+          <span class="max-w-[90px] truncate">${firstName}</span>
         </button>
       `;
     } else {
       desktopContainer.innerHTML = `
-        <button onclick="window.googleLogin()"
-          class="bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
-          <span class="material-icons text-sm">login</span>
+        <button type="button" onclick="window.googleLogin()"
+          class="bg-[#5865F2] hover:bg-[#4752C4] text-white h-9 px-3.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5">
+          <span class="material-icons text-[16px]">login</span>
           <span>Login</span>
         </button>
       `;
@@ -96,26 +96,26 @@ function updateAuthUI(user) {
   if (mobileContainer) {
     if (effectiveUser) {
       mobileContainer.innerHTML = `
-        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50 mb-2">
-          <div class="flex items-center gap-3 overflow-hidden">
-            <img src="${effectiveUser.photoURL || '/assets/icons/default_user.png'}"
-                 class="w-9 h-9 rounded-full object-cover border border-white dark:border-slate-700 flex-shrink-0"
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#313338] border border-[#3F4147]">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <img src="${effectiveUser.photoURL || '/assets/icons/stark-32.png'}"
+                 class="w-8 h-8 rounded-full object-cover border border-[#3F4147] flex-shrink-0"
                  onerror="this.src='/assets/icons/stark-32.png'">
             <div class="overflow-hidden">
-              <div class="text-xs font-bold text-slate-800 dark:text-white truncate">${effectiveUser.displayName || 'User'}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${effectiveUser.email}</div>
+              <div class="text-xs font-semibold text-[#F2F3F5] truncate">${effectiveUser.displayName || 'User'}</div>
+              <div class="text-[11px] text-[#B5BAC1] truncate">${effectiveUser.email}</div>
             </div>
           </div>
-          <button onclick="window.logout()" class="text-xs font-bold text-red-500 hover:text-red-600 px-3 py-1.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 transition flex-shrink-0">
+          <button type="button" onclick="window.logout()" class="text-xs font-semibold text-[#F2797D] hover:bg-[#DA373C]/15 px-2.5 py-1.5 rounded-md transition-colors flex-shrink-0">
             Logout
           </button>
         </div>
       `;
     } else {
       mobileContainer.innerHTML = `
-        <button onclick="window.googleLogin()"
-          class="w-full bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow transition-all flex items-center justify-center gap-2 active:scale-95 mb-2">
-          <span class="material-icons text-base">login</span>
+        <button type="button" onclick="window.googleLogin()"
+          class="w-full bg-[#5865F2] hover:bg-[#4752C4] text-white px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+          <span class="material-icons text-[16px]">login</span>
           <span>Sign in with Google</span>
         </button>
       `;
@@ -218,7 +218,6 @@ window.googleLogin = function () {
     .catch((error) => {
       console.warn("Popup sign-in issue, trying redirect fallback:", error.code);
       if (error.code === "auth/popup-blocked" || error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
-        // Fallback to seamless redirect on mobile or popup-blocked
         auth.signInWithRedirect(provider).catch((redirErr) => {
           alert("Login error: " + redirErr.message);
         });

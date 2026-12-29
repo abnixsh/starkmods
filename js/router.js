@@ -57,7 +57,6 @@ class Router {
         const href = link.getAttribute('href');
         this.navigateTo(href);
 
-        // If mobile menu open, close it
         if (window.closeMobileMenu) window.closeMobileMenu();
       }
     });
@@ -84,7 +83,6 @@ class Router {
   loadPage(pageName) {
     const content = document.getElementById('app-content');
 
-    // Special Case for 404
     if (pageName === '404') {
       this.renderPage('404');
       return;
@@ -92,21 +90,17 @@ class Router {
 
     const funcName = this.getFunctionName(pageName);
 
-    // ZERO-LAG IN-MEMORY CACHE:
-    // If the page function is already loaded into window, render immediately without flashing skeleton!
     if (typeof window[funcName] === 'function') {
       if (window.startPageLoad) window.startPageLoad();
       this.renderPage(funcName);
       return;
     }
 
-    // Only show skeleton on cold-load when script needs to be fetched from network
     if (window.startPageLoad) window.startPageLoad();
     if (content) {
       content.innerHTML = this.getSkeletonHtml(pageName);
     }
 
-    // Prevent duplicate script tag downloads
     const scriptId = `script-page-${pageName}`;
     const existing = document.getElementById(scriptId);
     if (existing) {
@@ -129,29 +123,31 @@ class Router {
     document.head.appendChild(script);
   }
 
-  // ---------- SKELETONS ----------
+  // ---------- SKELETONS (Discord Dark) ----------
   getSkeletonHtml(pageName) {
     if (pageName === 'home') {
       return `
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 animate-pulse">
-          <div class="flex flex-col items-center mb-10 space-y-4">
-            <div class="h-8 w-44 bg-slate-200/80 dark:bg-slate-800/80 rounded-full"></div>
-            <div class="h-10 w-72 sm:w-96 bg-slate-200/80 dark:bg-slate-800/80 rounded-2xl"></div>
-            <div class="h-4 w-60 bg-slate-200/80 dark:bg-slate-800/80 rounded-full"></div>
+        <div class="animate-pulse space-y-8">
+          <div class="stark-panel p-6 sm:p-10">
+            <div class="h-5 w-32 bg-[#383A40] rounded mb-4"></div>
+            <div class="h-9 w-72 sm:w-96 bg-[#383A40] rounded-lg mb-3"></div>
+            <div class="h-4 w-64 sm:w-80 bg-[#383A40] rounded"></div>
           </div>
-          <div class="grid md:grid-cols-3 gap-6">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             ${[1, 2, 3].map(() => `
-              <div class="apple-glass-card p-6 space-y-4">
-                <div class="flex items-center gap-4">
-                  <div class="w-14 h-14 bg-slate-200/80 dark:bg-slate-800/80 rounded-2xl"></div>
-                  <div class="space-y-2 flex-1">
-                    <div class="h-4 w-28 bg-slate-200/80 dark:bg-slate-800/80 rounded"></div>
-                    <div class="h-3 w-36 bg-slate-200/80 dark:bg-slate-800/80 rounded"></div>
+              <div class="stark-card overflow-hidden">
+                <div class="aspect-video w-full bg-[#2B2D31]"></div>
+                <div class="p-4 space-y-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-[#383A40] rounded-lg"></div>
+                    <div class="space-y-2 flex-1">
+                      <div class="h-4 w-28 bg-[#383A40] rounded"></div>
+                      <div class="h-3 w-36 bg-[#383A40] rounded"></div>
+                    </div>
                   </div>
+                  <div class="h-3 w-full bg-[#383A40] rounded"></div>
+                  <div class="h-9 w-full bg-[#383A40] rounded-lg"></div>
                 </div>
-                <div class="h-36 w-full bg-slate-200/80 dark:bg-slate-800/80 rounded-xl"></div>
-                <div class="h-3 w-full bg-slate-200/80 dark:bg-slate-800/80 rounded"></div>
-                <div class="h-10 w-full bg-slate-200/80 dark:bg-slate-800/80 rounded-xl"></div>
               </div>
             `).join('')}
           </div>
@@ -160,13 +156,13 @@ class Router {
     }
 
     return `
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12 animate-pulse">
-        <div class="apple-glass-card p-8 space-y-6">
-          <div class="h-7 w-48 bg-slate-200/80 dark:bg-slate-800/80 rounded-xl"></div>
-          <div class="h-4 w-72 bg-slate-200/80 dark:bg-slate-800/80 rounded"></div>
-          <div class="space-y-3 pt-4">
-            <div class="h-12 w-full bg-slate-200/80 dark:bg-slate-800/80 rounded-xl"></div>
-            <div class="h-12 w-full bg-slate-200/80 dark:bg-slate-800/80 rounded-xl"></div>
+      <div class="max-w-4xl mx-auto animate-pulse">
+        <div class="stark-card p-6 sm:p-8 space-y-5">
+          <div class="h-7 w-48 bg-[#383A40] rounded-lg"></div>
+          <div class="h-4 w-72 bg-[#383A40] rounded"></div>
+          <div class="space-y-3 pt-2">
+            <div class="h-12 w-full bg-[#383A40] rounded-lg"></div>
+            <div class="h-12 w-full bg-[#383A40] rounded-lg"></div>
           </div>
         </div>
       </div>
@@ -228,15 +224,19 @@ class Router {
     const content = document.getElementById('app-content');
     if (!content) return;
 
-    // Handle 404
     if (funcName === '404' || funcName === 'NotFoundPage') {
       content.innerHTML = `
-        <div class="apple-page-enter text-center py-20">
-          <div class="text-6xl mb-4">🏏</div>
-          <h2 class="text-2xl font-black text-slate-800 dark:text-white mb-2">Page Not Found</h2>
-          <p class="text-slate-500 mb-6">The requested page doesn't exist.</p>
-          <a href="/" class="btn bg-blue-600 text-white px-6 py-2.5 rounded-full font-bold shadow-lg shadow-blue-500/20" data-link>Back to Home</a>
+        <div class="page-enter max-w-md mx-auto text-center py-20">
+          <div class="stark-panel p-8">
+            <div class="w-12 h-12 rounded-xl bg-[#313338] border border-[#3F4147] flex items-center justify-center mx-auto mb-4 text-[#B5BAC1]">
+              <span class="material-icons text-[26px]">search_off</span>
+            </div>
+            <h2 class="text-xl font-bold text-[#F2F3F5] mb-2">Page Not Found</h2>
+            <p class="text-sm text-[#B5BAC1] mb-6">The requested page does not exist or may have moved.</p>
+            <a href="/" class="stark-btn-primary px-6 py-2.5" data-link>Back to Home</a>
+          </div>
         </div>`;
+      if (window.updateNavActive) window.updateNavActive();
       if (window.finishPageLoad) window.finishPageLoad();
       return;
     }
@@ -244,7 +244,7 @@ class Router {
     if (typeof funcName === 'string' && typeof window[funcName] === 'function') {
       try {
         const pageHtml = window[funcName]();
-        content.innerHTML = `<div class="apple-page-enter">${pageHtml}</div>`;
+        content.innerHTML = `<div class="page-enter">${pageHtml}</div>`;
         window.scrollTo({ top: 0, behavior: 'instant' });
 
         if (window.initializeComponents) {
@@ -252,10 +252,10 @@ class Router {
         }
       } catch (e) {
         console.error("Page render error:", e);
-        content.innerHTML = `<div class="text-center py-20 text-red-500 font-bold">Render error: ${e.message}</div>`;
+        content.innerHTML = `<div class="stark-panel p-6 text-center text-[#F2797D] font-semibold">Render error: ${e.message}</div>`;
       }
     } else {
-      content.innerHTML = `<div class="text-center py-20 text-red-500 font-bold">Error: Page handler <b>${funcName}</b> not found.</div>`;
+      content.innerHTML = `<div class="stark-panel p-6 text-center text-[#F2797D] font-semibold">Error: Page handler <b>${funcName}</b> not found.</div>`;
     }
 
     if (window.finishPageLoad) {
@@ -264,7 +264,6 @@ class Router {
   }
 }
 
-// Router initialization
 document.addEventListener('DOMContentLoaded', () => {
   window.router = new Router();
 });

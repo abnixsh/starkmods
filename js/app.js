@@ -2,21 +2,21 @@
 (function () {
   'use strict';
 
-  // --- 0. APPLE PAGE LOADING ANIMATION CONTROLLER ---
+  // --- 0. PAGE LOADING PROGRESS BAR CONTROLLER ---
   window.startPageLoad = function () {
     const bar = document.getElementById('stark-progress-bar');
     const fill = document.getElementById('stark-progress-bar-fill');
     if (!bar || !fill) return;
 
-    fill.style.transition = 'width 0.25s cubic-bezier(0.16, 1, 0.3, 1)';
+    fill.style.transition = 'width 0.2s ease-out';
     bar.style.opacity = '1';
-    fill.style.width = '38%';
+    fill.style.width = '40%';
 
     setTimeout(() => {
-      if (fill && fill.style.width === '38%') {
+      if (fill && fill.style.width === '40%') {
         fill.style.width = '78%';
       }
-    }, 120);
+    }, 100);
   };
 
   window.finishPageLoad = function () {
@@ -32,8 +32,8 @@
           fill.style.transition = 'none';
           fill.style.width = '0%';
         }
-      }, 250);
-    }, 180);
+      }, 200);
+    }, 150);
   };
 
   // --- 1. CART SYSTEM ---
@@ -112,51 +112,36 @@
     }
   };
 
-  // --- 2. THEME LOGIC (Smooth Apple Style) ---
-  const THEME_KEY = 'stark_theme_dark';
+  // --- 2. NAVIGATION DROPDOWN MENU (Reliable Hover + Click + Keyboard) ---
+  function setMobileMenuOpen(open) {
+    const menu = document.getElementById('mobile-menu');
+    const btn = document.getElementById('mobile-menu-button');
+    const icon = document.getElementById('mobile-menu-icon');
+    if (!menu) return;
 
-  function applyTheme(isDark) {
-    const html = document.documentElement;
-    if (!html) return;
-
-    html.classList.toggle('dark', isDark);
-
-    const iconDesktop = document.getElementById('theme-icon');
-    const iconMobile = document.querySelector('#theme-toggle-mobile .material-icons');
-    if (iconDesktop) iconDesktop.textContent = isDark ? 'light_mode' : 'dark_mode';
-    if (iconMobile) iconMobile.textContent = isDark ? 'light_mode' : 'dark_mode';
-  }
-
-  function initializeTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    let isDark;
-    if (saved === '1') isDark = true;
-    else if (saved === '0') isDark = false;
-    else isDark = false; // default to clean light mode
-
-    applyTheme(isDark);
+    menu.classList.toggle('hidden', !open);
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (icon) icon.textContent = open ? 'close' : 'menu';
   }
 
   function closeMobileMenu() {
-    const menu = document.getElementById('mobile-menu');
-    if (menu && !menu.classList.contains('hidden')) {
-      menu.classList.add('hidden');
-    }
+    setMobileMenuOpen(false);
   }
   window.closeMobileMenu = closeMobileMenu;
 
-  function toggleTheme() {
-    const html = document.documentElement;
-    const isDark = !html.classList.contains('dark');
-    applyTheme(isDark);
-    localStorage.setItem(THEME_KEY, isDark ? '1' : '0');
-    closeMobileMenu();
+  function updateNavActive() {
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    document.querySelectorAll('.nav-dropdown-link').forEach((link) => {
+      const linkPath = link.getAttribute('data-nav-path');
+      link.classList.toggle('active', linkPath === path);
+    });
   }
+  window.updateNavActive = updateNavActive;
 
-  // --- 3. CAROUSEL LOGIC ---
+  // --- 3. LEGACY CAROUSEL LOGIC (for any non-gallery carousels) ---
   function initializeCarousels() {
     document.querySelectorAll('.screenshot-carousel').forEach((carousel) => {
-      if (carousel.dataset.carouselInit === '1') return;
+      if (carousel.dataset.carouselManaged === '1' || carousel.dataset.carouselInit === '1') return;
       carousel.dataset.carouselInit = '1';
 
       const track = carousel.querySelector('.screenshot-carousel-track');
@@ -165,21 +150,20 @@
 
       let index = 0;
       const total = slides.length;
-
       const prevBtn = carousel.querySelector('.screenshot-carousel-nav.prev');
       const nextBtn = carousel.querySelector('.screenshot-carousel-nav.next');
-
       const indicatorsContainer = carousel.querySelector('.screenshot-carousel-indicators');
       const indicators = [];
+
       if (indicatorsContainer) {
         indicatorsContainer.innerHTML = '';
         slides.forEach((_, i) => {
-          const dot = document.createElement('div');
+          const dot = document.createElement('button');
+          dot.type = 'button';
           dot.className = 'screenshot-carousel-indicator' + (i === 0 ? ' active' : '');
           dot.addEventListener('click', () => {
             index = i;
             update();
-            resetAutoplay();
           });
           indicatorsContainer.appendChild(dot);
           indicators.push(dot);
@@ -191,91 +175,31 @@
         indicators.forEach((dot, i) => dot.classList.toggle('active', i === index));
       }
 
-      function goNext() {
-        index = (index + 1) % total;
-        update();
-      }
-
-      function goPrev() {
+      prevBtn?.addEventListener('click', () => {
         index = (index - 1 + total) % total;
         update();
-      }
+      });
 
-      if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-          goPrev();
-          resetAutoplay();
-        });
-      }
-      if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-          goNext();
-          resetAutoplay();
-        });
-      }
-
-      let autoplayId = null;
-
-      function startAutoplay() {
-        if (autoplayId) return;
-        autoplayId = setInterval(goNext, 4500);
-      }
-
-      function stopAutoplay() {
-        if (!autoplayId) return;
-        clearInterval(autoplayId);
-        autoplayId = null;
-      }
-
-      function resetAutoplay() {
-        stopAutoplay();
-        startAutoplay();
-      }
-
-      carousel.addEventListener('mouseenter', stopAutoplay, { passive: true });
-      carousel.addEventListener('mouseleave', startAutoplay, { passive: true });
+      nextBtn?.addEventListener('click', () => {
+        index = (index + 1) % total;
+        update();
+      });
 
       update();
-      startAutoplay();
     });
   }
 
-  // --- 4. DOCK ACTIVE STATE ---
-  function updateDockActive() {
-    const path = location.pathname.replace(/\/$/, '') || '/';
-    const dockMap = {
-      '/': 'home',
-      '/creator': 'creator',
-      '/profile': 'profile'
-    };
-
-    document.querySelectorAll('.ios-dock-item').forEach(btn => {
-      btn.classList.remove('dock-active');
-    });
-
-    const activeKey = dockMap[path];
-    if (activeKey) {
-      const activeBtn = document.querySelector(`.ios-dock-item[data-dock="${activeKey}"]`);
-      if (activeBtn) {
-        activeBtn.classList.add('dock-active');
-      }
-    }
-  }
-  window.updateDockActive = updateDockActive;
-
-  // --- 5. INIT ON DOM LOAD ---
+  // --- 4. INIT ON DOM LOAD ---
   document.addEventListener('DOMContentLoaded', () => {
-    initializeTheme();
+    // Enforce dark mode permanently
+    document.documentElement.classList.add('dark');
+    try { localStorage.removeItem('stark_theme_dark'); } catch (e) {}
+
     updateCartBadge();
-    updateDockActive();
+    updateNavActive();
     if (window.updateAdminIcon) window.updateAdminIcon();
 
-    // Theme toggles
-    document
-      .querySelectorAll('#theme-toggle, #theme-toggle-mobile')
-      .forEach(btn => btn.addEventListener('click', toggleTheme));
-
-    // Prevent right-click / contextmenu & drag on images
+    // Prevent right-click / drag on images
     document.addEventListener('contextmenu', (e) => {
       if (e.target.tagName === 'IMG' || e.target.closest('img')) {
         e.preventDefault();
@@ -290,32 +214,58 @@
       }
     }, { capture: true });
 
-    // Menu button
+    // Dropdown menu button + safe hover support on fine-pointer desktops
+    const wrapper = document.getElementById('nav-menu-wrapper');
     const menuBtn = document.getElementById('mobile-menu-button');
     const menu = document.getElementById('mobile-menu');
+    let hoverCloseTimer = null;
+
     if (menuBtn && menu) {
       menuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        menu.classList.toggle('hidden');
+        const isHidden = menu.classList.contains('hidden');
+        setMobileMenuOpen(isHidden);
       });
-    }
 
-    // Passive scroll listener (prevents lag by never blocking scroll frames)
-    window.addEventListener('scroll', () => {
-      if (menu && !menu.classList.contains('hidden')) {
-        menu.classList.add('hidden');
+      // Desktop hover support with close delay so cursor never loses menu
+      if (wrapper && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        wrapper.addEventListener('mouseenter', () => {
+          if (hoverCloseTimer) {
+            clearTimeout(hoverCloseTimer);
+            hoverCloseTimer = null;
+          }
+          setMobileMenuOpen(true);
+        });
+        wrapper.addEventListener('mouseleave', () => {
+          hoverCloseTimer = setTimeout(() => {
+            setMobileMenuOpen(false);
+          }, 180);
+        });
       }
-    }, { passive: true });
 
-    // Close menu when clicking a link inside it
-    if (menu) {
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('hidden') && wrapper && !wrapper.contains(e.target)) {
+          setMobileMenuOpen(false);
+        }
+      });
+
+      // Close on Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+          setMobileMenuOpen(false);
+          menuBtn.focus();
+        }
+      });
+
+      // Close when clicking a link inside it
       menu.querySelectorAll('a[data-link]').forEach(link => {
         link.addEventListener('click', closeMobileMenu);
       });
     }
   });
 
-  // Helper: Extract YouTube Embed URL
+  // --- 5. YOUTUBE EMBED & VIDEO PREVIEW MODAL ---
   window.getYoutubeEmbedUrl = function (url) {
     if (!url) return '';
     url = String(url).trim();
@@ -335,11 +285,10 @@
     return url;
   };
 
-  // Helper: Open YouTube Video Preview Modal
   window.openVideoPreview = function (videoUrl, title) {
     const embedUrl = window.getYoutubeEmbedUrl(videoUrl);
     if (!embedUrl) {
-      alert("No video preview available.");
+      alert('No video preview available.');
       return;
     }
 
@@ -347,22 +296,27 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'global-video-modal';
-      modal.className = 'fixed inset-0 z-[99999] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-in';
+      modal.className = 'fixed inset-0 z-[99999] bg-black/80 flex items-center justify-center p-3 sm:p-6';
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) window.closeVideoPreview();
+      });
       document.body.appendChild(modal);
     }
 
+    const safeTitle = String(title || 'Mod Video Preview').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
     modal.innerHTML = `
-      <div class="apple-glass-card w-full max-w-3xl overflow-hidden rounded-3xl shadow-2xl border border-white/20 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95">
-        <div class="flex items-center justify-between px-5 py-3.5 border-b border-black/5 dark:border-white/10">
-          <div class="flex items-center gap-2">
-            <span class="material-icons text-red-500 text-lg">smart_display</span>
-            <span class="font-bold text-sm text-slate-900 dark:text-white truncate">${title || 'Mod Video Preview'}</span>
+      <div class="w-full max-w-3xl overflow-hidden rounded-xl border border-[#3F4147] bg-[#2B2D31] shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[#3F4147]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="material-icons text-[#DA373C] text-[18px]">smart_display</span>
+            <span class="font-semibold text-sm text-[#F2F3F5] truncate">${safeTitle}</span>
           </div>
-          <button onclick="window.closeVideoPreview()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition active:scale-90">
-            <span class="material-icons text-base">close</span>
+          <button type="button" onclick="window.closeVideoPreview()" class="w-8 h-8 rounded-lg bg-[#313338] hover:bg-[#383A40] border border-[#3F4147] flex items-center justify-center text-[#B5BAC1] hover:text-[#F2F3F5] transition-colors">
+            <span class="material-icons text-[18px]">close</span>
           </button>
         </div>
-        <div class="relative w-full aspect-video bg-black">
+        <div class="relative w-full aspect-video bg-[#1E1F22]">
           <iframe src="${embedUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
       </div>
@@ -378,11 +332,11 @@
     }
   };
 
-  // Helper: Add custom card to cart with chosen plan
+  // --- 6. ADD CUSTOM CARD TO CART ---
   window.addCustomToCart = function (cardId, planName, price, name, icon) {
     const cost = Number(price) || 0;
     if (cost === 0) {
-      alert("This mod is free to download!");
+      alert('This mod is free to download!');
       return;
     }
     window.cart = [{
@@ -396,14 +350,16 @@
     if (window.router) window.router.navigateTo('/cart');
   };
 
-  // Called by router after each page render
+  // --- 7. CALLED BY ROUTER AFTER EACH PAGE RENDER ---
   window.initializeComponents = function () {
+    if (window.StarkComponents && typeof window.StarkComponents.initGalleries === 'function') {
+      window.StarkComponents.initGalleries();
+    }
     initializeCarousels();
     updateCartBadge();
-    updateDockActive();
+    updateNavActive();
     if (window.updateAdminIcon) window.updateAdminIcon();
 
-    // Fix: Re-render home cards automatically when navigating back to HomePage
     if (document.getElementById('mods-grid') && typeof window.renderAllHomeCards === 'function') {
       window.renderAllHomeCards();
     }
