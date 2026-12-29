@@ -10,8 +10,10 @@ function Rc24Page() {
     'assets/img/img_rc24_5.jpg'
   ];
 
+  const cached = (window.gameMediaCache && window.gameMediaCache.rc24) || {};
+  const initShots = (Array.isArray(cached.screenshots) && cached.screenshots.length) ? cached.screenshots : screenshots;
   const breadcrumb = ui ? ui.renderBreadcrumb('RC Patch') : '';
-  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC Realistic V3', 'rc24-gallery') : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(initShots, 'RC Realistic V3', 'rc24-gallery', { videoUrl: cached.videoUrl || '' }) : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
   if (ui && ui.hydrateGameMedia) {

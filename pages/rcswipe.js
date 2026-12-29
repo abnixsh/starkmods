@@ -9,8 +9,10 @@ function RcSWIPEPage() {
     'assets/img/img_rcswipe_4.jpg'
   ];
 
+  const cached = (window.gameMediaCache && window.gameMediaCache.rcswipe) || {};
+  const initShots = (Array.isArray(cached.screenshots) && cached.screenshots.length) ? cached.screenshots : screenshots;
   const breadcrumb = ui ? ui.renderBreadcrumb('RC SWIPE V1') : '';
-  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC SWIPE Realistic V1', 'rcswipe-gallery') : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(initShots, 'RC SWIPE Realistic V1', 'rcswipe-gallery', { videoUrl: cached.videoUrl || 'https://youtu.be/--gF9XH7EnE' }) : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
   if (ui && ui.hydrateGameMedia) {

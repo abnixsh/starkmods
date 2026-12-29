@@ -9,8 +9,10 @@ function Rc20Page() {
     'assets/img/img_rc20_4.jpg'
   ];
 
+  const cached = (window.gameMediaCache && window.gameMediaCache.rc20) || {};
+  const initShots = (Array.isArray(cached.screenshots) && cached.screenshots.length) ? cached.screenshots : screenshots;
   const breadcrumb = ui ? ui.renderBreadcrumb('RC20 VIP') : '';
-  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC20 Mod Menu', 'rc20-gallery') : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(initShots, 'RC20 Mod Menu', 'rc20-gallery', { videoUrl: cached.videoUrl || '' }) : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
   if (ui && ui.hydrateGameMedia) {

@@ -367,24 +367,51 @@
     });
   }
 
-  // Fetch admin-managed screenshots & optional YouTube video URL for a core game page
+  // Real-time cache & listener tracker for core game media (visible to ALL users, not just admin)
+  window.gameMediaCache = window.gameMediaCache || {};
+  window._gameMediaUnsubs = window._gameMediaUnsubs || {};
+
   function hydrateGameMedia(gameId, wrapId, title, fallbackShots, fallbackVideoUrl) {
     if (!window.db) {
-      setTimeout(() => hydrateGameMedia(gameId, wrapId, title, fallbackShots, fallbackVideoUrl), 350);
+      setTimeout(() => hydrateGameMedia(gameId, wrapId, title, fallbackShots, fallbackVideoUrl), 300);
       return;
     }
-    window.db.collection('gameConfig').doc(gameId).get()
-      .then((doc) => {
+
+    const renderWithData = (d) => {
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      const shots = (Array.isArray(d.screenshots) && d.screenshots.length) ? d.screenshots : fallbackShots;
+      const videoUrl = (d.videoUrl && String(d.videoUrl).trim()) || fallbackVideoUrl || '';
+      wrap.innerHTML = renderScreenshotGallery(shots, title, `${gameId}-gallery`, { videoUrl });
+      initGalleries();
+    };
+
+    // Paint cached data immediately to avoid flicker
+    if (window.gameMediaCache[gameId]) {
+      renderWithData(window.gameMediaCache[gameId]);
+    }
+
+    // Cancel stale listener for this gameId
+    if (window._gameMediaUnsubs[gameId]) {
+      try { window._gameMediaUnsubs[gameId](); } catch (e) {}
+      delete window._gameMediaUnsubs[gameId];
+    }
+
+    // Subscribe live so ALL users see admin updates immediately
+    window._gameMediaUnsubs[gameId] = window.db.collection('gameConfig').doc(gameId).onSnapshot(
+      (doc) => {
         if (!doc.exists) return;
         const d = doc.data() || {};
-        const shots = Array.isArray(d.screenshots) && d.screenshots.length ? d.screenshots : fallbackShots;
-        const videoUrl = d.videoUrl || fallbackVideoUrl || '';
-        const wrap = document.getElementById(wrapId);
-        if (!wrap) return;
-        wrap.innerHTML = renderScreenshotGallery(shots, title, `${gameId}-gallery`, { videoUrl });
-        initGalleries();
-      })
-      .catch(() => {});
+        window.gameMediaCache[gameId] = d;
+        renderWithData(d);
+      },
+      (err) => {
+        console.error(
+          `[StarkMods] Failed to load gameConfig/${gameId} media (${err.code || 'error'}): ${err.message}. ` +
+          `If non-admin users cannot see video/screenshots, make sure Firestore Rules allow public read on "gameConfig" and "customCards".`
+        );
+      }
+    );
   }
 
   window.StarkComponents = {

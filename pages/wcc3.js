@@ -10,8 +10,10 @@ function Wcc3Page() {
     'assets/img/img_wcc3_5.jpg'
   ];
 
+  const cached = (window.gameMediaCache && window.gameMediaCache.wcc3) || {};
+  const initShots = (Array.isArray(cached.screenshots) && cached.screenshots.length) ? cached.screenshots : screenshots;
   const breadcrumb = ui ? ui.renderBreadcrumb('WCC3 VIP') : '';
-  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'WCC3 VIP Mod Menu', 'wcc3-gallery') : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(initShots, 'WCC3 VIP Mod Menu', 'wcc3-gallery', { videoUrl: cached.videoUrl || '' }) : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
   if (ui && ui.hydrateGameMedia) {

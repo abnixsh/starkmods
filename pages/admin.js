@@ -1193,7 +1193,7 @@ window.saveCustomModCard = async function () {
     price1Month,
     price1Year,
     priceLifetime,
-    enablePreview,
+    enablePreview: !!videoUrl && enablePreview,
     videoUrl,
     desc, icon, banner, screenshots, link,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1201,7 +1201,7 @@ window.saveCustomModCard = async function () {
 
   try {
     if (id) {
-      await db.collection('customCards').doc(id).update(payload);
+      await db.collection('customCards').doc(id).set(payload, { merge: true });
     } else {
       payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
       await db.collection('customCards').add(payload);

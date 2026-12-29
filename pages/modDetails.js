@@ -52,8 +52,8 @@
       return;
     }
 
-    db.collection('customCards').doc(modId).get()
-      .then(doc => {
+    db.collection('customCards').doc(modId).onSnapshot(
+      (doc) => {
         if (!doc.exists) {
           root.innerHTML = `
             <div class="stark-panel p-8 text-center">
@@ -65,10 +65,15 @@
           return;
         }
         renderModDetails({ id: doc.id, ...doc.data() });
-      })
-      .catch(err => {
-        root.innerHTML = `<div class="stark-panel p-8 text-center text-[#F2797D] text-sm">Failed to load item: ${err.message}</div>`;
-      });
+      },
+      (err) => {
+        console.error('[StarkMods] Failed to load customCards/' + modId, err);
+        root.innerHTML = `
+          <div class="stark-panel p-8 text-center text-[#F2797D] text-sm">
+            Failed to load item (${err.code || 'error'}): ${err.message}
+          </div>`;
+      }
+    );
   }
 
   function renderModDetails(c) {

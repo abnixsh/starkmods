@@ -982,3 +982,377 @@ table {
 :root[data-theme="light"] .bg-\[\#5865F2\].hover\:text-white:hover,
 :root[data-theme="light"] .bg-\[\#DA373C\].hover\:text-white:hover,
 :root[data-theme="light"] .bg-\[\#23A55A\].hover\:text-white:hover { color: #FFFFFF !important; }
+
+/* ============================================
+   5. BLOOMING FLOWERS HERO SECTION
+   ============================================ */
+:root,
+:root[data-theme="dark"] {
+  --hero-bg: radial-gradient(ellipse 90% 80% at 50% 100%, rgba(88, 101, 242, 0.16) 0%, rgba(167, 139, 250, 0.08) 38%, rgba(0, 0, 0, 0.96) 80%), #050507;
+  --hero-border: #222228;
+  --flower-rose-1: #FF6FA8;
+  --flower-rose-2: #FFB3D1;
+  --flower-violet-1: #8B5CF6;
+  --flower-violet-2: #C4B5FD;
+  --flower-indigo-1: #5865F2;
+  --flower-indigo-2: #A5B4FC;
+  --flower-center: #FDE68A;
+  --flower-center-ring: #F59E0B;
+  --flower-stem: #1F6F5B;
+  --flower-leaf-1: #145344;
+  --flower-leaf-2: #2DD4BF;
+  --pollen-color: rgba(253, 230, 138, 0.75);
+  --pollen-color-2: rgba(255, 179, 209, 0.7);
+  --hero-title-grad: linear-gradient(120deg, #818CF8 0%, #C084FC 48%, #F472B6 100%);
+  --hero-pill-bg: rgba(17, 17, 20, 0.8);
+}
+
+:root[data-theme="light"] {
+  --hero-bg: radial-gradient(ellipse 90% 80% at 50% 100%, rgba(244, 114, 182, 0.14) 0%, rgba(139, 92, 246, 0.09) 42%, #FFFFFF 82%), #FFFFFF;
+  --hero-border: #DCDDE3;
+  --flower-rose-1: #EC4899;
+  --flower-rose-2: #FBCFE8;
+  --flower-violet-1: #7C3AED;
+  --flower-violet-2: #DDD6FE;
+  --flower-indigo-1: #5865F2;
+  --flower-indigo-2: #C7D2FE;
+  --flower-center: #FBBF24;
+  --flower-center-ring: #D97706;
+  --flower-stem: #059669;
+  --flower-leaf-1: #10B981;
+  --flower-leaf-2: #6EE7B7;
+  --pollen-color: rgba(245, 158, 11, 0.55);
+  --pollen-color-2: rgba(236, 72, 153, 0.45);
+  --hero-title-grad: linear-gradient(120deg, #4F46E5 0%, #9333EA 50%, #DB2777 100%);
+  --hero-pill-bg: rgba(255, 255, 255, 0.86);
+}
+
+.bloom-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--hero-border);
+  background: var(--hero-bg);
+  min-height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1.25rem 4.5rem;
+}
+
+@media (min-width: 640px) {
+  .bloom-hero {
+    min-height: 450px;
+    padding: 4.5rem 2.5rem 5rem;
+  }
+}
+
+/* Soft ambient halo behind headline */
+.bloom-hero-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: 440px;
+  height: 260px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, rgba(244, 114, 182, 0.12) 40%, transparent 72%);
+  filter: blur(36px);
+  pointer-events: none;
+  z-index: 0;
+  animation: heroGlowPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes heroGlowPulse {
+  from { opacity: 0.65; transform: translate(-50%, -50%) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+/* Botanical SVG clusters */
+.bloom-cluster {
+  position: absolute;
+  bottom: -6px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bloom-cluster-left {
+  left: -26px;
+  width: 190px;
+  height: auto;
+  opacity: 0.72;
+}
+
+.bloom-cluster-right {
+  right: -26px;
+  width: 190px;
+  height: auto;
+  opacity: 0.72;
+}
+
+.bloom-cluster-center {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -14px;
+  width: 240px;
+  height: auto;
+  opacity: 0.35;
+}
+
+@media (min-width: 640px) {
+  .bloom-cluster-left { left: -12px; width: 250px; opacity: 0.9; }
+  .bloom-cluster-right { right: -12px; width: 250px; opacity: 0.9; }
+  .bloom-cluster-center { width: 320px; opacity: 0.42; }
+}
+
+@media (min-width: 1024px) {
+  .bloom-cluster-left { left: 0; width: 300px; opacity: 0.96; }
+  .bloom-cluster-right { right: 0; width: 300px; opacity: 0.96; }
+  .bloom-cluster-center { width: 380px; opacity: 0.46; }
+}
+
+/* Stem grow */
+.bloom-stem {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: stemGrow 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bloom-stem-d1 { animation-delay: 0.05s; }
+.bloom-stem-d2 { animation-delay: 0.22s; }
+.bloom-stem-d3 { animation-delay: 0.38s; }
+
+@keyframes stemGrow {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Leaf unfurl */
+.bloom-leaf {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  transform: scale(0.1) rotate(-18deg);
+  animation: leafUnfurl 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bloom-leaf-d1 { animation-delay: 0.45s; }
+.bloom-leaf-d2 { animation-delay: 0.65s; }
+.bloom-leaf-d3 { animation-delay: 0.85s; }
+
+@keyframes leafUnfurl {
+  0% { opacity: 0; transform: scale(0.1) rotate(-20deg); }
+  65% { opacity: 0.95; transform: scale(1.06) rotate(3deg); }
+  100% { opacity: 0.9; transform: scale(1) rotate(0deg); }
+}
+
+/* Flower head bloom + gentle continuous breathe */
+.bloom-head {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0.08) rotate(-28deg);
+  animation:
+    petalBloom 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    petalBreathe 5.5s ease-in-out infinite alternate;
+}
+
+.bloom-head-1 { animation-delay: 0.55s, 1.9s; }
+.bloom-head-2 { animation-delay: 0.78s, 2.2s; }
+.bloom-head-3 { animation-delay: 0.98s, 2.5s; }
+.bloom-head-4 { animation-delay: 1.15s, 2.7s; }
+
+@keyframes petalBloom {
+  0% { opacity: 0; transform: scale(0.06) rotate(-32deg); }
+  60% { opacity: 1; transform: scale(1.07) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes petalBreathe {
+  0% { transform: scale(1) rotate(0deg); }
+  100% { transform: scale(1.045) rotate(3deg); }
+}
+
+/* Stamen center pop */
+.bloom-center {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(0);
+  animation: centerPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.bloom-center-1 { animation-delay: 1.15s; }
+.bloom-center-2 { animation-delay: 1.32s; }
+.bloom-center-3 { animation-delay: 1.48s; }
+
+@keyframes centerPop {
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Gentle swaying on whole floral branch */
+.bloom-sway-left {
+  transform-origin: bottom left;
+  animation: branchSwayLeft 7s ease-in-out infinite alternate;
+}
+
+.bloom-sway-right {
+  transform-origin: bottom right;
+  animation: branchSwayRight 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes branchSwayLeft {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.6deg); }
+}
+
+@keyframes branchSwayRight {
+  from { transform: rotate(1.4deg); }
+  to { transform: rotate(-1.5deg); }
+}
+
+/* Floating pollen / light motes */
+.bloom-pollen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bloom-mote {
+  position: absolute;
+  bottom: 0;
+  border-radius: 9999px;
+  background: var(--pollen-color);
+  opacity: 0;
+  animation: moteFloat linear infinite;
+}
+
+.bloom-mote.pink {
+  background: var(--pollen-color-2);
+}
+
+@keyframes moteFloat {
+  0% { opacity: 0; transform: translateY(0) translateX(0) scale(0.6); }
+  18% { opacity: 0.9; }
+  80% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-340px) translateX(26px) scale(1.1); }
+}
+
+/* Hero foreground text reveal choreography */
+.bloom-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bloom-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--hero-pill-bg);
+  border: 1px solid var(--border-default);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  opacity: 0;
+  animation: heroRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+.bloom-title {
+  font-size: clamp(2.35rem, 6.5vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: var(--text-normal);
+  opacity: 0;
+  animation: heroTitleBloom 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+}
+
+.bloom-title-accent {
+  background: var(--hero-title-grad);
+  background-size: 180% 180%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradDrift 6s ease-in-out infinite alternate;
+}
+
+@keyframes gradDrift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+.bloom-tagline {
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0;
+  opacity: 0;
+  animation: heroRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+}
+
+.bloom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-top: 0.4rem;
+  opacity: 0;
+  animation: heroRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.98s forwards;
+}
+
+.bloom-socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  opacity: 0;
+  animation: heroRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.18s forwards;
+}
+
+@keyframes heroTitleBloom {
+  0% { opacity: 0; transform: translateY(18px) scale(0.94); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes heroRise {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-stem,
+  .bloom-leaf,
+  .bloom-head,
+  .bloom-center,
+  .bloom-eyebrow,
+  .bloom-title,
+  .bloom-tagline,
+  .bloom-actions,
+  .bloom-socials {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    filter: none !important;
+  }
+  .bloom-mote,
+  .bloom-hero-glow,
+  .bloom-sway-left,
+  .bloom-sway-right {
+    animation: none !important;
+  }
+}

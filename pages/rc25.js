@@ -1,55 +1,69 @@
 // pages/rc25.js
 
 // Global config state (Defaults set immediately to prevent loading stuck)
-window.rc25Config = {
+window.rc25Config = window.rc25Config || {
   enabled: true,
   link: 'https://dupload.net/j85r0m1it6j3'
 };
-window.rc25ConfigLoaded = false;
+window._rc25Unsub = window._rc25Unsub || null;
 
 window.fetchRc25ConfigBackground = function () {
-  if (window.rc25ConfigLoaded || !window.db) {
-    if (!window.db) setTimeout(window.fetchRc25ConfigBackground, 500);
+  if (!window.db) {
+    setTimeout(window.fetchRc25ConfigBackground, 300);
     return;
   }
 
-  window.db.collection('gameConfig').doc('rc25').get()
-    .then(doc => {
-      if (doc.exists) {
-        window.rc25Config = doc.data();
-        const btn = document.getElementById('main-download-btn');
+  // Always keep a live listener so non-admin users immediately receive updated download link & video
+  if (window._rc25Unsub) {
+    try { window._rc25Unsub(); } catch (e) {}
+    window._rc25Unsub = null;
+  }
 
-        if (btn && window.rc25Config.enabled === false) {
-          btn.href = 'javascript:void(0)';
-          btn.innerHTML = `<span class="material-icons text-[18px]">lock</span><span>Temporarily Disabled</span>`;
-          btn.classList.add('opacity-60', 'cursor-not-allowed');
-        } else if (btn && window.rc25Config.link) {
-          btn.href = window.rc25Config.link;
-        }
+  window._rc25Unsub = window.db.collection('gameConfig').doc('rc25').onSnapshot(
+    (doc) => {
+      if (!doc.exists) return;
+      const d = doc.data() || {};
+      window.rc25Config = { ...window.rc25Config, ...d };
+      window.gameMediaCache = window.gameMediaCache || {};
+      window.gameMediaCache.rc25 = d;
 
-        // Live update Play Store-style video + screenshots gallery if admin configured custom media
-        const customShots = (Array.isArray(window.rc25Config.screenshots) && window.rc25Config.screenshots.length)
-          ? window.rc25Config.screenshots
-          : [1, 2, 3, 4].map(i => `assets/img/img_rc25_V8_${i}.jpg`);
-        const customVideo = window.rc25Config.videoUrl || '';
-        const wrap = document.getElementById('rc25-gallery-wrap');
-        if (wrap && window.StarkComponents && (Array.isArray(window.rc25Config.screenshots) && window.rc25Config.screenshots.length || customVideo)) {
-          wrap.innerHTML = window.StarkComponents.renderScreenshotGallery(
-            customShots,
-            'RC25 Patch',
-            'rc25-gallery',
-            { videoUrl: customVideo }
-          );
-          window.StarkComponents.initGalleries();
-        }
+      const btn = document.getElementById('main-download-btn');
+      if (btn && d.enabled === false) {
+        btn.href = 'javascript:void(0)';
+        btn.innerHTML = `<span class="material-icons text-[18px]">lock</span><span>Temporarily Disabled</span>`;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+      } else if (btn && d.link) {
+        btn.href = d.link;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
       }
-      window.rc25ConfigLoaded = true;
-    })
-    .catch(err => console.warn('Config fetch error, using defaults', err));
+
+      const customShots = (Array.isArray(d.screenshots) && d.screenshots.length)
+        ? d.screenshots
+        : [1, 2, 3, 4].map(i => `assets/img/img_rc25_V8_${i}.jpg`);
+      const customVideo = (d.videoUrl && String(d.videoUrl).trim()) || '';
+      const wrap = document.getElementById('rc25-gallery-wrap');
+      if (wrap && window.StarkComponents) {
+        wrap.innerHTML = window.StarkComponents.renderScreenshotGallery(
+          customShots,
+          'RC25 Patch',
+          'rc25-gallery',
+          { videoUrl: customVideo }
+        );
+        window.StarkComponents.initGalleries();
+      }
+    },
+    (err) => {
+      console.error(
+        `[StarkMods] Failed to load gameConfig/rc25 (${err.code || 'error'}): ${err.message}. ` +
+        `Check Firestore Rules to ensure public read is allowed on "gameConfig".`
+      );
+    }
+  );
 };
 
 function Rc25Page() {
-  window.fetchRc25ConfigBackground();
+  // Run after DOM injection so #rc25-gallery-wrap and #main-download-btn exist
+  setTimeout(() => window.fetchRc25ConfigBackground(), 40);
 
   const isAdmin = !!window.isAdmin;
   const installationVideoId = 'AyCpwTJWVKc';
@@ -57,13 +71,14 @@ function Rc25Page() {
 
   // Fixed: only assets/img/img_rc25_V8_1..4.jpg exist in the repo
   const defaultScreenshots = [1, 2, 3, 4].map(i => `assets/img/img_rc25_V8_${i}.jpg`);
-  const screenshots = (window.rc25Config && Array.isArray(window.rc25Config.screenshots) && window.rc25Config.screenshots.length)
-    ? window.rc25Config.screenshots
+  const cached = (window.gameMediaCache && window.gameMediaCache.rc25) || window.rc25Config || {};
+  const screenshots = (Array.isArray(cached.screenshots) && cached.screenshots.length)
+    ? cached.screenshots
     : defaultScreenshots;
 
   const ui = window.StarkComponents;
   const breadcrumb = ui ? ui.renderBreadcrumb('RC25 Patch') : '';
-  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC25 Patch', 'rc25-gallery', { videoUrl: (window.rc25Config && window.rc25Config.videoUrl) || '' }) : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC25 Patch', 'rc25-gallery', { videoUrl: cached.videoUrl || '' }) : '';
 
   const adminControls = isAdmin ? `
     <div class="stark-card p-5">
