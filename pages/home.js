@@ -1,6 +1,5 @@
 // pages/home.js
 
-// Global state for hidden cards and dynamic custom cards
 window.homeHiddenCards = window.homeHiddenCards || [];
 window.customHomeCards = window.customHomeCards || [];
 window.homeConfigLoaded = window.homeConfigLoaded || false;
@@ -14,7 +13,6 @@ window.loadHomeHiddenCardsOnce = function () {
   }
   window._homeConfigFetchStarted = true;
 
-  // 1. Load hidden card ids
   db.collection('siteConfig').doc('homeCards').get()
     .then(doc => {
       const data = doc.exists ? (doc.data() || {}) : {};
@@ -29,7 +27,6 @@ window.loadHomeHiddenCardsOnce = function () {
       window.homeConfigLoaded = true;
     });
 
-  // 2. Load dynamic custom mod cards created in admin
   db.collection('customCards').orderBy('createdAt', 'desc').onSnapshot(snap => {
     const list = [];
     snap.forEach(doc => {
@@ -54,6 +51,13 @@ window.exploreCatalog = function (filterMode) {
   }
 };
 
+window.openCustomModDetails = function (cardId) {
+  window.currentViewingModId = cardId;
+  if (window.router) {
+    window.router.navigateTo(`/mod?id=${encodeURIComponent(cardId)}`);
+  }
+};
+
 function HomePage() {
   window.loadHomeHiddenCardsOnce();
 
@@ -72,7 +76,6 @@ function HomePage() {
     <section class="stark-panel p-6 sm:p-8 lg:p-10">
       <div class="grid lg:grid-cols-12 gap-8 items-center">
 
-        <!-- Left: Copy + CTAs + Community -->
         <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#1E1F22] border border-[#3F4147] text-xs font-medium text-[#B5BAC1]">
             <span class="w-2 h-2 rounded-full bg-[#23A55A]"></span>
@@ -84,22 +87,20 @@ function HomePage() {
           </h1>
 
           <p class="text-sm sm:text-base text-[#B5BAC1] leading-relaxed max-w-xl mx-auto lg:mx-0">
-            Explore curated Android patches, anti-ban VIP mod menus, realistic texture packs, and custom creator tools built for cricket gamers.
+            Explore curated Android apps, anti-ban VIP game mods, realistic texture packs, and custom creator tools built for mobile gamers.
           </p>
 
-          <!-- CTAs -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
-            <button type="button" onclick="window.exploreCatalog('all')" class="stark-btn-primary px-5 py-2.5">
+            <button type="button" onclick="window.exploreCatalog('app')" class="stark-btn-primary px-5 py-2.5">
               <span class="material-icons text-[18px]">apps</span>
               <span>Explore Apps</span>
             </button>
-            <button type="button" onclick="window.exploreCatalog('premium')" class="stark-btn-secondary px-5 py-2.5">
+            <button type="button" onclick="window.exploreCatalog('game')" class="stark-btn-secondary px-5 py-2.5">
               <span class="material-icons text-[18px]">sports_esports</span>
               <span>Explore Games</span>
             </button>
           </div>
 
-          <!-- Social / Community Links (Existing Destinations Only) -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-2">
             <a href="https://t.me/starkrc20" target="_blank" rel="noopener noreferrer" class="social-pill-btn">
               <span class="text-[#29B6F6]">${svgs.telegram || ''}</span>
@@ -117,7 +118,6 @@ function HomePage() {
           </div>
         </div>
 
-        <!-- Right: Clean Brand Visual Composition -->
         <div class="lg:col-span-5">
           <div class="bg-[#1E1F22] border border-[#3F4147] rounded-xl overflow-hidden">
             <div class="relative aspect-video w-full overflow-hidden border-b border-[#3F4147] cursor-pointer"
@@ -126,16 +126,16 @@ function HomePage() {
                    alt="Stark Mods Featured Release"
                    class="w-full h-full object-cover"
                    decoding="async"
-                   onerror="this.src='https://placehold.co/640x360/1E1F22/B5BAC1?text=Stark+Mods'">
+                   onerror="this.src='https://placehold.co/640x360/000000/B5BAC1?text=Stark+Mods'">
               <span class="absolute top-2.5 left-2.5 stark-badge stark-badge-accent">Featured Patch</span>
             </div>
-            <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="p-3.5 flex items-center justify-between gap-3 bg-[#313338]">
               <div class="flex items-center gap-2 min-w-0">
                 <div class="flex -space-x-2 flex-shrink-0">
-                  <img src="assets/icons/logo_rc25_v8_beta.png" alt="RC25" class="w-8 h-8 rounded-lg object-cover border-2 border-[#1E1F22]" onerror="this.src='/assets/icons/stark-32.png'">
-                  <img src="assets/icons/icon_rc24.png" alt="RC24" class="w-8 h-8 rounded-lg object-cover border-2 border-[#1E1F22]" onerror="this.src='/assets/icons/stark-32.png'">
-                  <img src="assets/icons/icon_rc20.jpg" alt="RC20" class="w-8 h-8 rounded-lg object-cover border-2 border-[#1E1F22]" onerror="this.src='/assets/icons/stark-32.png'">
-                  <img src="assets/icons/icon_wcc3.png" alt="WCC3" class="w-8 h-8 rounded-lg object-cover border-2 border-[#1E1F22]" onerror="this.src='/assets/icons/stark-32.png'">
+                  <img src="assets/icons/logo_rc25_v8_beta.png" alt="RC25" class="w-8 h-8 rounded-lg object-cover border-2 border-[#3F4147]" onerror="this.src='/assets/icons/stark-32.png'">
+                  <img src="assets/icons/icon_rc24.png" alt="RC24" class="w-8 h-8 rounded-lg object-cover border-2 border-[#3F4147]" onerror="this.src='/assets/icons/stark-32.png'">
+                  <img src="assets/icons/icon_rc20.jpg" alt="RC20" class="w-8 h-8 rounded-lg object-cover border-2 border-[#3F4147]" onerror="this.src='/assets/icons/stark-32.png'">
+                  <img src="assets/icons/icon_wcc3.png" alt="WCC3" class="w-8 h-8 rounded-lg object-cover border-2 border-[#3F4147]" onerror="this.src='/assets/icons/stark-32.png'">
                 </div>
                 <div class="min-w-0">
                   <div class="text-xs font-semibold text-[#F2F3F5] truncate">RC25, RC24, RC20 &amp; WCC3</div>
@@ -154,32 +154,26 @@ function HomePage() {
 
     <!-- ===== 2. CATALOG HEADER, SEARCH & FILTER ===== -->
     <section id="mods-catalog" class="scroll-mt-20 space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl font-bold text-[#F2F3F5]">Apps &amp; Game Mods</h2>
-          <p class="text-xs text-[#B5BAC1] mt-0.5">Browse free patches and premium VIP mod menus</p>
+          <p class="text-xs text-[#B5BAC1] mt-0.5">Browse free patches, Android apps, and premium VIP mod menus</p>
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <!-- Search -->
-          <div class="relative flex items-center bg-[#2B2D31] border border-[#3F4147] focus-within:border-[#5865F2] rounded-lg px-3 transition-colors sm:w-64">
+          <div class="relative flex items-center bg-[#313338] border border-[#3F4147] focus-within:border-[#5865F2] rounded-lg px-3 transition-colors sm:w-60">
             <span class="material-icons text-[#949BA4] text-[18px] pointer-events-none">search</span>
             <input type="search" id="search-mods" oninput="window.filterMods()"
-                   placeholder="Search mods, games..."
+                   placeholder="Search mods, apps..."
                    class="w-full pl-2 pr-1 py-2 bg-transparent border-0 text-sm text-[#F2F3F5] placeholder-[#949BA4] focus:outline-none">
           </div>
 
-          <!-- Filter Tabs -->
-          <div class="inline-flex items-center bg-[#2B2D31] border border-[#3F4147] p-1 rounded-lg self-start sm:self-auto" role="tablist" aria-label="Filter mods">
-            <button type="button" data-filter="all" onclick="window.setFilter('all', this)" class="mod-filter-pill active">
-              All
-            </button>
-            <button type="button" data-filter="free" onclick="window.setFilter('free', this)" class="mod-filter-pill">
-              Free
-            </button>
-            <button type="button" data-filter="premium" onclick="window.setFilter('premium', this)" class="mod-filter-pill">
-              VIP
-            </button>
+          <div class="inline-flex items-center bg-[#313338] border border-[#3F4147] p-1 rounded-lg overflow-x-auto no-scrollbar self-start sm:self-auto" role="tablist" aria-label="Filter catalog">
+            <button type="button" data-filter="all" onclick="window.setFilter('all', this)" class="mod-filter-pill active">All</button>
+            <button type="button" data-filter="game" onclick="window.setFilter('game', this)" class="mod-filter-pill">Games</button>
+            <button type="button" data-filter="app" onclick="window.setFilter('app', this)" class="mod-filter-pill">Apps</button>
+            <button type="button" data-filter="free" onclick="window.setFilter('free', this)" class="mod-filter-pill">Free</button>
+            <button type="button" data-filter="premium" onclick="window.setFilter('premium', this)" class="mod-filter-pill">VIP</button>
           </div>
         </div>
       </div>
@@ -187,9 +181,7 @@ function HomePage() {
       <input type="hidden" id="filter-category" value="all">
 
       <!-- ===== 3. UNIFIED MODS GRID ===== -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="mods-grid">
-        <!-- Injected by renderAllHomeCards() -->
-      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="mods-grid"></div>
     </section>
 
     <!-- ===== 4. CREATOR STUDIO CALLOUT ===== -->
@@ -213,7 +205,6 @@ function HomePage() {
   `;
 }
 
-// Render static core cards + dynamic custom cards created in Admin
 window.renderAllHomeCards = function () {
   const grid = document.getElementById('mods-grid');
   if (!grid) return;
@@ -231,7 +222,7 @@ window.renderAllHomeCards = function () {
           ${hidden ? 'Hidden from users' : 'Visible'}
         </span>
         <button type="button" onclick="window.toggleHomeCard('${id}')"
-                class="text-[11px] font-semibold text-[#B5BAC1] hover:text-[#F2F3F5] inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#2B2D31] border border-[#3F4147] transition-colors">
+                class="text-[11px] font-semibold text-[#B5BAC1] hover:text-[#F2F3F5] inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#313338] border border-[#3F4147] transition-colors">
           <span class="material-icons text-[13px]">${hidden ? 'visibility' : 'visibility_off'}</span>
           <span>${hidden ? 'Show' : 'Hide'}</span>
         </button>
@@ -239,11 +230,11 @@ window.renderAllHomeCards = function () {
     `;
   };
 
-  const renderCard = (id, category, thumbHtml, bodyHtml) => {
+  const renderCard = (id, category, kind, thumbHtml, bodyHtml) => {
     if (!isAdmin && isHidden(id)) return '';
     const extraClasses = isHidden(id) ? 'opacity-50' : '';
     return `
-      <article class="mod-card ${extraClasses}" data-card-id="${id}" data-category="${category}">
+      <article class="mod-card ${extraClasses}" data-card-id="${id}" data-category="${category}" data-kind="${kind}">
         ${adminBar(id)}
         ${thumbHtml}
         <div class="mod-card-body">
@@ -256,18 +247,18 @@ window.renderAllHomeCards = function () {
   const staticThumb = (src, alt, route) => `
     <div class="mod-card-thumb cursor-pointer" onclick="window.router.navigateTo('${route}')">
       <img src="${src}" alt="${alt}" loading="lazy" decoding="async"
-           onerror="this.src='https://placehold.co/640x360/1E1F22/B5BAC1?text=${encodeURIComponent(alt)}'">
+           onerror="this.src='https://placehold.co/640x360/000000/B5BAC1?text=${encodeURIComponent(alt)}'">
     </div>
   `;
 
   let cardsHtml = '';
 
   // 1. RC25
-  cardsHtml += renderCard('rc25', 'free',
+  cardsHtml += renderCard('rc25', 'free', 'game',
     staticThumb('assets/img/img_rc25_V8_1.jpg', 'RC25 Fan-Made', '/rc25'),
     `
-      <div class="flex items-center gap-3 mb-3">
-        <img src="assets/icons/logo_rc25_v8_beta.png" alt="RC25" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy" decoding="async">
+      <div class="flex items-center gap-3 mb-3 cursor-pointer" onclick="window.router.navigateTo('/rc25')">
+        <img src="assets/icons/logo_rc25_v8_beta.png" alt="RC25" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy">
         <div class="min-w-0">
           <h3 class="text-sm font-bold text-[#F2F3F5] truncate">RC25 Fan-Made</h3>
           <p class="text-xs text-[#B5BAC1] truncate">Patch Update &middot; Project Reborn</p>
@@ -280,7 +271,7 @@ window.renderAllHomeCards = function () {
       <p class="text-xs text-[#B5BAC1] leading-relaxed mb-4 line-clamp-3 flex-1">
         Revolutionary graphics update, 35+ realistic signature shots, updated 2026 squads, and dynamic broadcast scorebars.
       </p>
-      <div class="flex gap-2 mt-auto">
+      <div class="mt-auto">
         <button type="button" onclick="window.router.navigateTo('/rc25')" class="stark-btn-primary w-full py-2 text-xs">
           <span class="material-icons text-[16px]">download</span>
           <span>Get v8.2 Beta</span>
@@ -290,11 +281,11 @@ window.renderAllHomeCards = function () {
   );
 
   // 2. RC24
-  cardsHtml += renderCard('rc24', 'free',
+  cardsHtml += renderCard('rc24', 'free', 'game',
     staticThumb('assets/img/img_rc24_1.jpg', 'RC Realistic V3', '/rc24'),
     `
-      <div class="flex items-center gap-3 mb-3">
-        <img src="assets/icons/icon_rc24.png" alt="RC24" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy" decoding="async">
+      <div class="flex items-center gap-3 mb-3 cursor-pointer" onclick="window.router.navigateTo('/rc24')">
+        <img src="assets/icons/icon_rc24.png" alt="RC24" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy">
         <div class="min-w-0">
           <h3 class="text-sm font-bold text-[#F2F3F5] truncate">RC Realistic V3</h3>
           <p class="text-xs text-[#B5BAC1] truncate">Texture &amp; Stadium Patch</p>
@@ -307,7 +298,7 @@ window.renderAllHomeCards = function () {
       <p class="text-xs text-[#B5BAC1] leading-relaxed mb-4 line-clamp-3 flex-1">
         Complete realistic HD textures, custom official kits, authentic player faces, and tournament overlays.
       </p>
-      <div class="flex gap-2 mt-auto">
+      <div class="mt-auto">
         <button type="button" onclick="window.router.navigateTo('/rc24')" class="stark-btn-primary w-full py-2 text-xs">
           <span class="material-icons text-[16px]">download</span>
           <span>Download Patch</span>
@@ -317,11 +308,11 @@ window.renderAllHomeCards = function () {
   );
 
   // 3. RC20
-  cardsHtml += renderCard('rc20', 'premium',
+  cardsHtml += renderCard('rc20', 'premium', 'game',
     staticThumb('assets/img/img_rc20_1.jpg', 'RC20 Mod Menu', '/rc20'),
     `
-      <div class="flex items-center gap-3 mb-3">
-        <img src="assets/icons/icon_rc20.jpg" alt="RC20" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy" decoding="async">
+      <div class="flex items-center gap-3 mb-3 cursor-pointer" onclick="window.router.navigateTo('/rc20')">
+        <img src="assets/icons/icon_rc20.jpg" alt="RC20" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy">
         <div class="min-w-0">
           <h3 class="text-sm font-bold text-[#F2F3F5] truncate">RC20 Mod Menu</h3>
           <p class="text-xs text-[#B5BAC1] truncate">VIP Injector &middot; v6.2</p>
@@ -334,8 +325,8 @@ window.renderAllHomeCards = function () {
       <p class="text-xs text-[#B5BAC1] leading-relaxed mb-4 line-clamp-3 flex-1">
         Full VIP Mod Menu: perfect timing assist, unlimited coins &amp; tickets, unlocked player slots and tournament passes.
       </p>
-      <div class="flex gap-2 mt-auto">
-        <button type="button" onclick="window.router.navigateTo('/rc20')" class="stark-btn-secondary w-full py-2 text-xs border-[#4E5058]">
+      <div class="mt-auto">
+        <button type="button" onclick="window.router.navigateTo('/rc20')" class="stark-btn-secondary w-full py-2 text-xs">
           <span>View Plans &amp; Access</span>
           <span class="material-icons text-[15px]">arrow_forward</span>
         </button>
@@ -344,11 +335,11 @@ window.renderAllHomeCards = function () {
   );
 
   // 4. WCC3
-  cardsHtml += renderCard('wcc3', 'premium',
+  cardsHtml += renderCard('wcc3', 'premium', 'game',
     staticThumb('assets/img/img_wcc3_1.jpg', 'WCC3 VIP Menu', '/wcc3'),
     `
-      <div class="flex items-center gap-3 mb-3">
-        <img src="assets/icons/icon_wcc3.png" alt="WCC3" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy" decoding="async">
+      <div class="flex items-center gap-3 mb-3 cursor-pointer" onclick="window.router.navigateTo('/wcc3')">
+        <img src="assets/icons/icon_wcc3.png" alt="WCC3" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy">
         <div class="min-w-0">
           <h3 class="text-sm font-bold text-[#F2F3F5] truncate">WCC3 VIP Menu</h3>
           <p class="text-xs text-[#B5BAC1] truncate">Career Unlock &amp; Platinum</p>
@@ -361,8 +352,8 @@ window.renderAllHomeCards = function () {
       <p class="text-xs text-[#B5BAC1] leading-relaxed mb-4 line-clamp-3 flex-1">
         VIP career mode unlocked, unlimited platinum &amp; coins, NPL auction pack unlocked, and permanent anti-ban injector.
       </p>
-      <div class="flex gap-2 mt-auto">
-        <button type="button" onclick="window.router.navigateTo('/wcc3')" class="stark-btn-secondary w-full py-2 text-xs border-[#4E5058]">
+      <div class="mt-auto">
+        <button type="button" onclick="window.router.navigateTo('/wcc3')" class="stark-btn-secondary w-full py-2 text-xs">
           <span>View Plans &amp; Access</span>
           <span class="material-icons text-[15px]">arrow_forward</span>
         </button>
@@ -370,12 +361,12 @@ window.renderAllHomeCards = function () {
     `
   );
 
-  // 5. RC SWIPE (existing product page)
-  cardsHtml += renderCard('rcswipe', 'free',
+  // 5. RC SWIPE
+  cardsHtml += renderCard('rcswipe', 'free', 'game',
     staticThumb('assets/img/img_rcswipe_1.jpg', 'RC SWIPE Realistic V1', '/rcswipe'),
     `
-      <div class="flex items-center gap-3 mb-3">
-        <img src="assets/icons/icon_rcswipe.png" alt="RC Swipe" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy" decoding="async">
+      <div class="flex items-center gap-3 mb-3 cursor-pointer" onclick="window.router.navigateTo('/rcswipe')">
+        <img src="assets/icons/icon_rcswipe.png" alt="RC Swipe" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'" loading="lazy">
         <div class="min-w-0">
           <h3 class="text-sm font-bold text-[#F2F3F5] truncate">RC SWIPE Realistic V1</h3>
           <p class="text-xs text-[#B5BAC1] truncate">Jersey &amp; Texture Patch</p>
@@ -388,7 +379,7 @@ window.renderAllHomeCards = function () {
       <p class="text-xs text-[#B5BAC1] leading-relaxed mb-4 line-clamp-3 flex-1">
         Realistic ODI, IPL, TEST, T20, and PSL jerseys with anti-ban support and applying video guide.
       </p>
-      <div class="flex gap-2 mt-auto">
+      <div class="mt-auto">
         <button type="button" onclick="window.router.navigateTo('/rcswipe')" class="stark-btn-primary w-full py-2 text-xs">
           <span class="material-icons text-[16px]">download</span>
           <span>Download Patch</span>
@@ -397,7 +388,6 @@ window.renderAllHomeCards = function () {
     `
   );
 
-  // Pill color class mapper (Discord muted palette)
   const pillColorClasses = {
     blue: 'stark-badge stark-badge-accent',
     emerald: 'stark-badge stark-badge-success',
@@ -407,74 +397,75 @@ window.renderAllHomeCards = function () {
     slate: 'stark-badge'
   };
 
-  // 6. Dynamic Custom Cards Added from Admin
+  // 6. Dynamic Custom Apps & Games Added from Admin
   (window.customHomeCards || []).forEach(c => {
     const isFree = c.type === 'free' || Number(c.price) === 0;
     const category = isFree ? 'free' : 'premium';
+    const kind = c.kind === 'app' ? 'app' : 'game';
 
-    let pillsHtml = '';
+    let pillsHtml = `<span class="stark-badge">${kind === 'app' ? 'App' : 'Game'}</span>`;
     if (c.pill1Text) {
       pillsHtml += `<span class="${pillColorClasses[c.pill1Color || 'blue'] || 'stark-badge'}">${c.pill1Text}</span>`;
     }
     if (c.pill2Text) {
       pillsHtml += `<span class="${pillColorClasses[c.pill2Color || (isFree ? 'emerald' : 'amber')] || 'stark-badge'}">${c.pill2Text}</span>`;
-    }
-    if (!pillsHtml) {
-      pillsHtml = `<span class="${isFree ? 'stark-badge stark-badge-success' : 'stark-badge stark-badge-warning'}">${isFree ? 'Free' : `From ₹${c.price || c.price1Month || 250}`}</span>`;
+    } else if (!c.pill1Text) {
+      pillsHtml += `<span class="${isFree ? 'stark-badge stark-badge-success' : 'stark-badge stark-badge-warning'}">${isFree ? 'Free' : `From ₹${c.price || c.price1Month || 250}`}</span>`;
     }
 
-    const hasVideo = !!(c.enablePreview && c.videoUrl);
-    const safeName = (c.name || '').replace(/'/g, "\\'");
+    const firstShot = (Array.isArray(c.screenshots) && c.screenshots[0]) || c.banner || '';
+    const hasVideo = !!(c.videoUrl && c.enablePreview !== false);
+    const ytId = hasVideo && window.getYoutubeVideoId ? window.getYoutubeVideoId(c.videoUrl) : '';
+    const thumbSrc = firstShot || (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '');
 
-    const thumbHtml = c.banner ? `
-      <div class="mod-card-thumb ${hasVideo ? 'cursor-pointer' : ''}" ${hasVideo ? `onclick="event.stopPropagation(); window.openVideoPreview(decodeURIComponent('${encodeURIComponent(c.videoUrl)}'), '${safeName}')"` : ''}>
-        <img src="${c.banner}" alt="${c.name || 'Mod'}" loading="lazy" decoding="async"
-             onerror="this.src='https://placehold.co/640x360/1E1F22/B5BAC1?text=MOD'">
+    const thumbHtml = thumbSrc ? `
+      <div class="mod-card-thumb cursor-pointer" onclick="window.openCustomModDetails('${c.id}')">
+        <img src="${thumbSrc}" alt="${c.name || 'Mod'}" loading="lazy" decoding="async"
+             onerror="this.src='https://placehold.co/640x360/000000/B5BAC1?text=MOD'">
         ${hasVideo ? `
-          <div class="absolute inset-0 bg-black/35 flex items-center justify-center hover:bg-black/45 transition-colors">
-            <div class="w-11 h-11 rounded-full bg-[#1E1F22]/90 border border-[#3F4147] text-[#F2F3F5] flex items-center justify-center">
-              <span class="material-icons text-[22px] ml-0.5">play_arrow</span>
-            </div>
-          </div>
+          <span class="absolute top-2.5 right-2.5 stark-badge bg-black/80 border-neutral-700 text-white">
+            <span class="material-icons text-[13px] text-[#DA373C]">play_circle</span>
+            <span>Video</span>
+          </span>
         ` : ''}
       </div>
     ` : `
-      <div class="mod-card-thumb flex items-center justify-center">
+      <div class="mod-card-thumb flex items-center justify-center cursor-pointer" onclick="window.openCustomModDetails('${c.id}')">
         <img src="${c.icon || 'assets/icons/stark-32.png'}" alt="${c.name || 'Mod'}" class="!w-16 !h-16 rounded-xl !object-cover border border-[#3F4147]" onerror="this.src='/assets/icons/stark-32.png'">
       </div>
     `;
 
     const actionBtn = isFree ? `
-      <a href="${c.link || '#'}" target="_blank" rel="noopener noreferrer" class="stark-btn-primary w-full py-2 text-xs">
-        <span class="material-icons text-[16px]">download</span>
-        <span>Download Free</span>
-      </a>
+      <div class="flex gap-2">
+        <button type="button" onclick="window.openCustomModDetails('${c.id}')" class="stark-btn-secondary py-2 px-3 text-xs">
+          Details
+        </button>
+        <a href="${c.link || '#'}" target="_blank" rel="noopener noreferrer" class="stark-btn-primary flex-1 py-2 text-xs">
+          <span class="material-icons text-[16px]">download</span>
+          <span>Download</span>
+        </a>
+      </div>
     ` : `
-      <button type="button" onclick="window.openCustomModPlanModal('${c.id}')" class="stark-btn-secondary w-full py-2 text-xs border-[#4E5058]">
-        <span>Select Plan &middot; From ₹${c.price1Month || c.price || 250}</span>
-      </button>
+      <div class="flex gap-2">
+        <button type="button" onclick="window.openCustomModDetails('${c.id}')" class="stark-btn-secondary py-2 px-3 text-xs">
+          Details
+        </button>
+        <button type="button" onclick="window.openCustomModPlanModal('${c.id}')" class="stark-btn-primary flex-1 py-2 text-xs">
+          <span>From ₹${c.price1Month || c.price || 250}</span>
+        </button>
+      </div>
     `;
 
-    const videoBtn = hasVideo ? `
-      <button type="button"
-              onclick="event.stopPropagation(); window.openVideoPreview(decodeURIComponent('${encodeURIComponent(c.videoUrl)}'), '${safeName}')"
-              class="stark-badge stark-badge-danger hover:opacity-90 cursor-pointer">
-        <span class="material-icons text-[12px]">play_circle</span>
-        <span>Preview</span>
-      </button>
-    ` : '';
-
-    cardsHtml += renderCard(c.id, category, thumbHtml, `
-      <div class="flex items-center gap-3 mb-3">
+    cardsHtml += renderCard(c.id, category, kind, thumbHtml, `
+      <div class="flex items-center gap-3 mb-3 cursor-pointer" onclick="window.openCustomModDetails('${c.id}')">
         <img src="${c.icon || 'assets/icons/stark-32.png'}" alt="${c.name || 'Mod'}" class="w-11 h-11 rounded-lg object-cover border border-[#3F4147] flex-shrink-0" onerror="this.src='/assets/icons/stark-32.png'">
         <div class="min-w-0">
-          <h3 class="text-sm font-bold text-[#F2F3F5] truncate">${c.name || 'Untitled Mod'}</h3>
-          <p class="text-xs text-[#B5BAC1] truncate">${c.tag || 'Game Mod'}</p>
+          <h3 class="text-sm font-bold text-[#F2F3F5] truncate">${c.name || 'Untitled'}</h3>
+          <p class="text-xs text-[#B5BAC1] truncate">${c.tag || (kind === 'app' ? 'Android App' : 'Game Mod')}</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
-        <div class="flex flex-wrap items-center gap-1.5">${pillsHtml}</div>
-        ${videoBtn}
+      <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+        ${pillsHtml}
       </div>
       <p class="text-xs text-[#B5BAC1] leading-relaxed mb-4 line-clamp-3 flex-1">
         ${c.desc || ''}
@@ -494,13 +485,8 @@ window.setFilter = function (category, buttonEl) {
   const hiddenInput = document.getElementById('filter-category');
   if (hiddenInput) hiddenInput.value = category;
 
-  document.querySelectorAll('.mod-filter-pill').forEach(pill => {
-    pill.classList.remove('active');
-  });
-
-  if (buttonEl) {
-    buttonEl.classList.add('active');
-  }
+  document.querySelectorAll('.mod-filter-pill').forEach(pill => pill.classList.remove('active'));
+  if (buttonEl) buttonEl.classList.add('active');
 
   window.filterMods();
 };
@@ -517,11 +503,14 @@ window.filterMods = function () {
   cards.forEach(card => {
     const text = card.innerText.toLowerCase();
     const cat = card.dataset.category || 'free';
+    const kind = card.dataset.kind || 'game';
 
     const matchesSearch = !query || text.includes(query);
     let matchesFilter = true;
     if (filter === 'free' && cat !== 'free') matchesFilter = false;
-    if (filter === 'premium' && cat !== 'premium') matchesFilter = false;
+    else if (filter === 'premium' && cat !== 'premium') matchesFilter = false;
+    else if (filter === 'app' && kind !== 'app') matchesFilter = false;
+    else if (filter === 'game' && kind !== 'game') matchesFilter = false;
 
     if (matchesSearch && matchesFilter) {
       card.style.display = 'flex';
@@ -540,11 +529,14 @@ window.filterMods = function () {
       noResultEl = document.createElement('div');
       noResultEl.id = noResultId;
       noResultEl.className = 'col-span-full stark-panel text-center py-14 px-4';
+      const emptyMsg = filter === 'app'
+        ? 'No apps have been added yet. Admins can add apps from Admin Panel -> Mod Pages & Game Cards.'
+        : 'Try searching for "RC25", "RC24", "RC20", or reset the filter.';
       noResultEl.innerHTML = `
         <div class="flex flex-col items-center max-w-sm mx-auto">
           <span class="material-icons text-3xl mb-2.5 text-[#949BA4]">search_off</span>
-          <p class="font-semibold text-sm text-[#F2F3F5] mb-1">No mods match your search</p>
-          <p class="text-xs text-[#B5BAC1]">Try searching for "RC25", "RC24", "RC20", or reset the filter.</p>
+          <p class="font-semibold text-sm text-[#F2F3F5] mb-1">No items match this view</p>
+          <p class="text-xs text-[#B5BAC1]">${emptyMsg}</p>
         </div>`;
       grid.appendChild(noResultEl);
     }
@@ -557,7 +549,7 @@ window.toggleHomeCard = function (id) {
   if (!window.isAdmin) { alert('Only admin can hide/show cards.'); return; }
   if (!window.db) { alert('Database not ready.'); return; }
 
-  let arr = Array.isArray(window.homeHiddenCards) ? window.homeHiddenCards.slice() : [];
+  const arr = Array.isArray(window.homeHiddenCards) ? window.homeHiddenCards.slice() : [];
   const idx = arr.indexOf(id);
   if (idx === -1) arr.push(id);
   else arr.splice(idx, 1);
@@ -574,7 +566,7 @@ window.toggleHomeCard = function (id) {
     });
 };
 
-// Custom Mod Plan Selector Modal (Discord Dark)
+// Custom Mod Plan Selector Modal
 window.openCustomModPlanModal = function (cardId) {
   const card = (window.customHomeCards || []).find(x => x.id === cardId);
   if (!card) return;
@@ -589,16 +581,16 @@ window.openCustomModPlanModal = function (cardId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'custom-mod-plan-modal';
-    modal.className = 'fixed inset-0 z-[9999] bg-black/75 flex items-end sm:items-center justify-center p-0 sm:p-4';
+    modal.className = 'fixed inset-0 z-[9999] bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4';
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.classList.add('hidden');
     });
     document.body.appendChild(modal);
   }
 
-  const videoSection = (card.enablePreview && card.videoUrl) ? `
-    <div class="mb-4 rounded-lg overflow-hidden aspect-video bg-[#1E1F22] border border-[#3F4147]">
-      <iframe src="${window.getYoutubeEmbedUrl ? window.getYoutubeEmbedUrl(card.videoUrl) : card.videoUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  const videoSection = (card.enablePreview !== false && card.videoUrl) ? `
+    <div class="mb-4 rounded-lg overflow-hidden aspect-video bg-black border border-[#3F4147]">
+      <iframe src="${window.getYoutubeEmbedUrl ? window.getYoutubeEmbedUrl(card.videoUrl, false) : card.videoUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
   ` : '';
 
@@ -650,7 +642,7 @@ window.openCustomModPlanModal = function (cardId) {
           </button>
 
           <button type="button" onclick="window.addCustomToCart('${card.id}', 'Lifetime Access', ${lPrice}, '${nameSafe}', '${iconSafe}'); document.getElementById('custom-mod-plan-modal').classList.add('hidden');"
-               class="w-full text-left p-3.5 rounded-lg border border-[#5865F2] bg-[#5865F2]/10 hover:bg-[#5865F2]/20 flex items-center justify-between transition-colors">
+               class="w-full text-left p-3.5 rounded-lg border border-[#5865F2] bg-[#5865F2]/15 hover:bg-[#5865F2]/25 flex items-center justify-between transition-colors">
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-sm font-semibold text-[#F2F3F5]">Lifetime Access</span>

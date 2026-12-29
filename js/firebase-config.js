@@ -15,16 +15,14 @@ if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 
-// Services
 const auth = firebase.auth();
 const db   = firebase.firestore();
 
-// Ensure local persistence for permanent login session across tabs & restarts
+// Ensure local persistence for login session across tabs & restarts
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => {
   console.warn("Auth persistence notice:", err);
 });
 
-// Expose globally
 window.firebase = firebase;
 window.auth = auth;
 window.db   = db;
@@ -45,7 +43,6 @@ window.isAdmin = false;
 window.isElite = false;
 window.authReady = false;
 
-// Preload cached user to avoid unauthenticated flash or layout jumps
 try {
   const cachedUserStr = localStorage.getItem("stark_cached_user");
   if (cachedUserStr) {
@@ -60,14 +57,13 @@ try {
   console.warn("Cached user parse error:", e);
 }
 
-// --- 4. AUTH UI (Synced Desktop & Mobile, Discord Dark) ---
+// --- 4. AUTH UI (Theme-aware Desktop & Mobile) ---
 function updateAuthUI(user) {
   const desktopContainer = document.getElementById("auth-container");
   const mobileContainer  = document.getElementById("mobile-auth-container");
 
   const effectiveUser = user || window.currentUser;
 
-  // Desktop UI
   if (desktopContainer) {
     if (effectiveUser) {
       const firstName = effectiveUser.displayName ? effectiveUser.displayName.split(" ")[0] : "User";
@@ -92,7 +88,6 @@ function updateAuthUI(user) {
     }
   }
 
-  // Mobile Menu UI
   if (mobileContainer) {
     if (effectiveUser) {
       mobileContainer.innerHTML = `
@@ -124,14 +119,18 @@ function updateAuthUI(user) {
 }
 window.updateAuthUI = updateAuthUI;
 
-// Handle Redirect Login (for mobile or blocked popups)
+// Handle Redirect Login result
 auth.getRedirectResult().then((result) => {
   if (result && result.user) {
     console.log("Redirect login success:", result.user.email);
     handleUserSession(result.user);
   }
 }).catch((err) => {
-  console.warn("Redirect auth info:", err.message);
+  if (err && err.code === "auth/unauthorized-domain") {
+    console.error("Unauthorized domain for Firebase Auth:", window.location.hostname);
+  } else {
+    console.warn("Redirect auth info:", err.message);
+  }
 });
 
 function handleUserSession(user) {
@@ -175,15 +174,12 @@ auth.onAuthStateChanged((user) => {
     } catch (e) {}
   }
 
-  // Update Admin icon visibility
   if (window.updateAdminIcon) {
     window.updateAdminIcon();
   }
 
-  // Update Header UI
   updateAuthUI(user);
 
-  // If current page is profile or admin, smoothly update content to reflect auth
   const currentPath = location.pathname.replace(/\/$/, '') || '/';
   const authDependentPaths = ['/profile', '/admin', '/admin-orders', '/admin-sub-orders', '/admin-user-orders', '/admin-elite-wallets', '/creator-admin'];
   if (window.router && authDependentPaths.includes(currentPath)) {
@@ -191,36 +187,43 @@ auth.onAuthStateChanged((user) => {
   }
 });
 
-// Initial UI sync
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => updateAuthUI(window.currentUser), { once: true });
 } else {
   updateAuthUI(window.currentUser);
 }
 
-// --- 6. GOOGLE LOGIN WITH AUTO REDIRECT FALLBACK ---
+// --- 6. GOOGLE LOGIN (With clear domain-error diagnostics for starkmodz.com) ---
 window.googleLogin = function () {
-  console.log("Starting Google login");
+  console.log("Starting Google login on domain:", window.location.hostname);
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
 
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-    .then(() => {
-      return auth.signInWithPopup(provider);
-    })
+    .then(() => auth.signInWithPopup(provider))
     .then((result) => {
-      const user = result.user;
-      if (user) {
-        console.log("Login success:", user.email);
-        handleUserSession(user);
+      if (result && result.user) {
+        console.log("Login success:", result.user.email);
+        handleUserSession(result.user);
       }
     })
     .catch((error) => {
-      console.warn("Popup sign-in issue, trying redirect fallback:", error.code);
-      if (error.code === "auth/popup-blocked" || error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
+      console.error("Google sign-in error:", error.code, error.message);
+
+      if (error.code === "auth/unauthorized-domain") {
+        const host = window.location.hostname || "starkmodz.com";
+        alert(
+          `Domain not authorized for Google Login: "${host}".\n\n` +
+          `Fix: Open Firebase Console -> Authentication -> Settings -> Authorized domains -> Add "${host}" (and "www.${host.replace(/^www\./, '')}").`
+        );
+      } else if (error.code === "auth/popup-blocked") {
+        // Only fall back to redirect when the browser actually blocked the popup
         auth.signInWithRedirect(provider).catch((redirErr) => {
           alert("Login error: " + redirErr.message);
         });
+      } else if (error.code === "auth/popup-closed-by-user" || error.code === "auth/cancelled-popup-request") {
+        // User dismissed the popup; do not force a confusing redirect
+        console.info("Google login popup was closed.");
       } else if (error.code === "auth/configuration-not-found") {
         alert("Google sign-in is not enabled in Firebase Console.");
       } else {

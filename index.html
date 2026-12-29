@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark" class="dark">
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="description" content="Stark Mods - Premium APK mods, patches, and tools for RC25, RC24, RC20, WCC3 and more." />
-  <meta name="theme-color" content="#1E1F22" />
+  <meta name="theme-color" content="#000000" id="theme-color-meta" />
   <title>Stark Mods</title>
 
   <!-- Favicon -->
@@ -16,6 +16,20 @@
   <!-- Make all relative paths resolve from site root -->
   <base href="/" />
 
+  <!-- Apply saved theme before paint (prevents flash) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('stark_theme');
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#000000');
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -23,19 +37,6 @@
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            discord: {
-              bg: '#1E1F22',
-              secondary: '#2B2D31',
-              card: '#313338',
-              hover: '#383A40',
-              border: '#3F4147',
-              text: '#F2F3F5',
-              muted: '#B5BAC1',
-              accent: '#5865F2',
-              'accent-hover': '#4752C4'
-            }
-          },
           fontFamily: {
             sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
           }
@@ -51,15 +52,15 @@
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 
-<body class="bg-[#1E1F22] text-[#F2F3F5] antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col">
 
   <!-- ===== PAGE LOADING PROGRESS BAR ===== -->
   <div id="stark-progress-bar">
     <div id="stark-progress-bar-fill"></div>
   </div>
 
-  <!-- ===== HEADER (Preserved Structure: Hamburger Left, Logo Center, Auth + Cart Right) ===== -->
-  <header class="site-header sticky top-0 z-50 bg-[#2B2D31] border-b border-[#3F4147]">
+  <!-- ===== HEADER (Preserved Structure: Hamburger Left, Logo Center, Auth + Theme + Cart Right) ===== -->
+  <header class="site-header sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 relative">
       <div class="flex items-center justify-between h-14">
 
@@ -148,6 +149,15 @@
                 </a>
               </div>
 
+              <!-- Theme Toggle (Mobile / Quick Switch) -->
+              <div class="border-t border-[#3F4147] mx-2 my-1"></div>
+              <div class="p-1.5">
+                <button type="button" id="theme-toggle-mobile" class="nav-dropdown-link w-full text-left">
+                  <span class="material-icons text-[18px]" id="theme-icon-mobile">light_mode</span>
+                  <span id="theme-label-mobile">Light Mode</span>
+                </button>
+              </div>
+
               <!-- Divider & Mobile Auth -->
               <div class="border-t border-[#3F4147] mx-2 my-1 sm:hidden"></div>
               <div id="mobile-auth-container" class="p-2 sm:hidden"></div>
@@ -164,10 +174,19 @@
           </a>
         </div>
 
-        <!-- RIGHT: Desktop Auth + Cart Icon -->
-        <div class="flex items-center gap-2">
+        <!-- RIGHT: Desktop Auth + Theme Toggle + Cart Icon -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
           <!-- Desktop Auth Container -->
           <div id="auth-container" class="hidden sm:flex items-center"></div>
+
+          <!-- Theme Toggle -->
+          <button type="button"
+                  id="theme-toggle"
+                  class="hidden sm:flex w-9 h-9 items-center justify-center rounded-lg text-[#B5BAC1] hover:text-[#F2F3F5] hover:bg-[#383A40] transition-colors"
+                  title="Switch Theme"
+                  aria-label="Switch Theme">
+            <span id="theme-icon" class="material-icons text-[20px]">light_mode</span>
+          </button>
 
           <!-- Cart -->
           <button type="button"
@@ -194,7 +213,7 @@
   </main>
 
   <!-- ===== FOOTER ===== -->
-  <footer class="mt-auto border-t border-[#3F4147] bg-[#2B2D31]">
+  <footer class="site-footer mt-auto">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
       <div class="flex flex-col md:flex-row items-center justify-between gap-6">
 

@@ -11,6 +11,7 @@ class Router {
     this.addRoute('/cart', 'cart');
     this.addRoute('/checkout', 'checkout');
     this.addRoute('/order-details', 'orderDetails');
+    this.addRoute('/mod', 'modDetails');
     this.addRoute('/rc20', 'rc20');
     this.addRoute('/rc24', 'rc24');
     this.addRoute('/rcswipe', 'rcswipe');
@@ -48,7 +49,7 @@ class Router {
     // Redirects
     this.addRoute('/plans', 'cart');
 
-    window.addEventListener('popstate', () => this.handleRoute(location.pathname));
+    window.addEventListener('popstate', () => this.handleRoute(location.pathname + location.search));
 
     document.addEventListener('click', (e) => {
       const link = e.target.closest('[data-link]');
@@ -61,7 +62,7 @@ class Router {
       }
     });
 
-    this.handleRoute(location.pathname);
+    this.handleRoute(location.pathname + location.search);
   }
 
   addRoute(path, pageName) {
@@ -69,13 +70,15 @@ class Router {
   }
 
   navigateTo(path) {
-    if (location.pathname === path) return;
+    const current = location.pathname + location.search;
+    if (current === path) return;
     history.pushState(null, null, path);
     this.handleRoute(path);
   }
 
-  handleRoute(path) {
-    const cleanPath = path === '/' ? '/' : path.replace(/\/$/, '');
+  handleRoute(rawPath) {
+    const pathOnly = String(rawPath || location.pathname).split('?')[0];
+    const cleanPath = pathOnly === '/' ? '/' : pathOnly.replace(/\/$/, '');
     const pageName = this.routes[cleanPath] || '404';
     this.loadPage(pageName);
   }
@@ -123,7 +126,7 @@ class Router {
     document.head.appendChild(script);
   }
 
-  // ---------- SKELETONS (Discord Dark) ----------
+  // ---------- SKELETONS ----------
   getSkeletonHtml(pageName) {
     if (pageName === 'home') {
       return `
@@ -206,6 +209,7 @@ class Router {
       'wcc3': 'Wcc3Page',
       'wcc2': 'Wcc2Page',
       'rc25': 'Rc25Page',
+      'modDetails': 'ModDetailsPage',
       'cart': 'CartPage',
       'checkout': 'CheckoutPage',
       'profile': 'ProfilePage',

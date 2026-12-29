@@ -14,6 +14,10 @@ function Wcc3Page() {
   const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'WCC3 VIP Mod Menu', 'wcc3-gallery') : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
+  if (ui && ui.hydrateGameMedia) {
+    setTimeout(() => ui.hydrateGameMedia('wcc3', 'wcc3-gallery-wrap', 'WCC3 VIP Mod Menu', screenshots, ''), 50);
+  }
+
   return `
   <div class="max-w-4xl mx-auto pb-8">
     ${breadcrumb}
@@ -46,7 +50,7 @@ function Wcc3Page() {
         <h2 class="text-lg font-bold text-[#F2F3F5]">Gameplay Preview</h2>
         <span class="text-xs text-[#949BA4]">Click any image to enlarge</span>
       </div>
-      ${galleryHtml}
+      <div id="wcc3-gallery-wrap">${galleryHtml}</div>
     </section>
 
     <!-- FEATURES & PLANS -->

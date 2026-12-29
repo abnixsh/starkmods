@@ -1,5 +1,5 @@
 // js/components.js
-// Shared UI helpers: Screenshot Gallery, Lightbox Preview, Social Icons & Badges
+// Shared UI helpers: Play Store-Style Media Gallery (YouTube Video + Screenshots), Lightbox, Social Icons
 (function () {
   'use strict';
 
@@ -21,7 +21,15 @@
     return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  // Reusable feature list item
+  function extractYtId(url) {
+    if (window.getYoutubeVideoId) return window.getYoutubeVideoId(url);
+    if (!url) return '';
+    const s = String(url).trim();
+    const m = s.match(/(?:embed\/|youtu\.be\/|[?&]v=|shorts\/|live\/)([a-zA-Z0-9_-]{6,15})/);
+    if (m) return m[1];
+    return /^[a-zA-Z0-9_-]{10,12}$/.test(s) ? s : '';
+  }
+
   function createFeatureItem(text) {
     return `
       <li class="flex items-start gap-2.5">
@@ -33,7 +41,6 @@
     `;
   }
 
-  // Reusable breadcrumb bar
   function renderBreadcrumb(currentLabel) {
     return `
       <nav class="flex items-center gap-1.5 text-xs font-medium text-[#B5BAC1] mb-6" aria-label="Breadcrumb">
@@ -47,58 +54,99 @@
     `;
   }
 
-  // Reusable Screenshot Gallery (16:9 stage + thumbnails + lightbox preview)
-  function renderScreenshotGallery(images, altPrefix, galleryId) {
+  /**
+   * Play Store-style unified media gallery:
+   * Optionally puts a playable YouTube video as the FIRST item, followed by screenshots.
+   */
+  function renderScreenshotGallery(images, altPrefix, galleryId, options) {
+    const opts = options || {};
     const list = (Array.isArray(images) ? images : []).filter(Boolean);
+    const ytId = opts.videoUrl ? extractYtId(opts.videoUrl) : '';
+    const hasVideo = !!ytId;
     const id = galleryId || ('gallery-' + Math.random().toString(36).slice(2, 8));
-    if (!list.length) {
-      return `<div class="stark-gallery p-8 text-center text-sm text-[#949BA4]">No screenshots available.</div>`;
+
+    const totalItems = (hasVideo ? 1 : 0) + list.length;
+    if (!totalItems) {
+      return `<div class="stark-gallery p-8 text-center text-sm text-[#949BA4]">No screenshots or video preview available yet.</div>`;
     }
 
-    const slidesHtml = list.map((src, i) => `
-      <div class="screenshot-carousel-slide" data-slide-index="${i}">
-        <img src="${escapeAttr(src)}" alt="${escapeAttr(altPrefix)} Screenshot ${i + 1}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async"
-             onerror="this.src='https://placehold.co/1280x720/1E1F22/B5BAC1?text=Screenshot+${i + 1}'" />
-      </div>
-    `).join('');
+    const mediaSlides = [];
+    const thumbItems = [];
 
-    const thumbsHtml = list.length > 1 ? `
-      <div class="gallery-thumbs">
-        ${list.map((src, i) => `
-          <button type="button" class="gallery-thumb ${i === 0 ? 'active' : ''}" data-thumb-index="${i}" aria-label="View screenshot ${i + 1}">
-            <img src="${escapeAttr(src)}" alt="Thumbnail ${i + 1}" loading="lazy"
-                 onerror="this.src='https://placehold.co/320x180/1E1F22/B5BAC1?text=${i + 1}'" />
+    if (hasVideo) {
+      const ytThumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`;
+      mediaSlides.push(`
+        <div class="screenshot-carousel-slide is-video-slide" data-slide-type="video" data-embed="${escapeAttr(embedUrl)}">
+          <img src="${escapeAttr(ytThumb)}" alt="${escapeAttr(altPrefix)} Video Trailer" loading="eager"
+               onerror="this.src='https://placehold.co/1280x720/000000/B5BAC1?text=Video+Preview'" />
+          <button type="button" class="gallery-video-play-btn" aria-label="Play video preview">
+            <span class="gallery-video-circle">
+              <span class="material-icons text-[32px] ml-0.5">play_arrow</span>
+            </span>
+            <span class="text-xs font-semibold tracking-wide bg-black/70 px-2.5 py-1 rounded">Watch Video Preview</span>
           </button>
-        `).join('')}
-      </div>
-    ` : '';
+        </div>
+      `);
+      thumbItems.push(`
+        <button type="button" class="gallery-thumb active" data-thumb-index="0" aria-label="Play video preview">
+          <img src="${escapeAttr(ytThumb)}" alt="Video thumbnail" loading="lazy"
+               onerror="this.src='https://placehold.co/320x180/000000/B5BAC1?text=Video'" />
+          <span class="gallery-thumb-video-badge">
+            <span class="w-7 h-7 rounded-full bg-[#DA373C] flex items-center justify-center shadow">
+              <span class="material-icons text-[16px] ml-0.5">play_arrow</span>
+            </span>
+          </span>
+        </button>
+      `);
+    }
+
+    list.forEach((src, i) => {
+      const idx = (hasVideo ? 1 : 0) + i;
+      mediaSlides.push(`
+        <div class="screenshot-carousel-slide" data-slide-type="image" data-image-index="${i}">
+          <img src="${escapeAttr(src)}" alt="${escapeAttr(altPrefix)} Screenshot ${i + 1}" loading="${idx === 0 ? 'eager' : 'lazy'}" decoding="async"
+               onerror="this.src='https://placehold.co/1280x720/000000/B5BAC1?text=Screenshot+${i + 1}'" />
+        </div>
+      `);
+      thumbItems.push(`
+        <button type="button" class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-thumb-index="${idx}" aria-label="View screenshot ${i + 1}">
+          <img src="${escapeAttr(src)}" alt="Thumbnail ${i + 1}" loading="lazy"
+               onerror="this.src='https://placehold.co/320x180/000000/B5BAC1?text=${i + 1}'" />
+        </button>
+      `);
+    });
+
+    const thumbsHtml = totalItems > 1 ? `<div class="gallery-thumbs">${thumbItems.join('')}</div>` : '';
 
     return `
       <div class="stark-gallery" data-stark-gallery id="${id}" data-title="${escapeAttr(altPrefix)}">
         <div class="screenshot-carousel" data-carousel-managed="1">
           <div class="screenshot-carousel-track">
-            ${slidesHtml}
+            ${mediaSlides.join('')}
           </div>
-          ${list.length > 1 ? `
-            <button type="button" class="screenshot-carousel-nav prev" aria-label="Previous screenshot">
+          ${totalItems > 1 ? `
+            <button type="button" class="screenshot-carousel-nav prev" aria-label="Previous media">
               <span class="material-icons text-[20px]">chevron_left</span>
             </button>
-            <button type="button" class="screenshot-carousel-nav next" aria-label="Next screenshot">
+            <button type="button" class="screenshot-carousel-nav next" aria-label="Next media">
               <span class="material-icons text-[20px]">chevron_right</span>
             </button>
             <div class="screenshot-carousel-indicators"></div>
           ` : ''}
-          <button type="button" class="screenshot-carousel-zoom" aria-label="Open fullscreen preview" title="Fullscreen">
-            <span class="material-icons text-[16px]">open_in_full</span>
-          </button>
-          <span class="screenshot-carousel-counter">1 / ${list.length}</span>
+          ${list.length ? `
+            <button type="button" class="screenshot-carousel-zoom" aria-label="Open fullscreen preview" title="Fullscreen">
+              <span class="material-icons text-[16px]">open_in_full</span>
+            </button>
+          ` : ''}
+          <span class="screenshot-carousel-counter">1 / ${totalItems}</span>
         </div>
         ${thumbsHtml}
       </div>
     `;
   }
 
-  // Lightbox state
+  // Lightbox state (images only)
   const lightboxState = { images: [], index: 0, title: '' };
 
   function ensureLightboxEl() {
@@ -112,10 +160,10 @@
     el.setAttribute('aria-modal', 'true');
     el.innerHTML = `
       <div class="w-full max-w-6xl flex items-center justify-between gap-4 mb-3">
-        <div class="text-sm font-semibold text-[#F2F3F5] truncate" id="stark-lightbox-title">Preview</div>
+        <div class="text-sm font-semibold text-white truncate" id="stark-lightbox-title">Preview</div>
         <div class="flex items-center gap-3">
-          <span class="text-xs font-medium text-[#B5BAC1]" id="stark-lightbox-counter">1 / 1</span>
-          <button type="button" id="stark-lightbox-close" class="w-9 h-9 rounded-lg bg-[#2B2D31] border border-[#3F4147] text-[#F2F3F5] hover:bg-[#383A40] flex items-center justify-center transition-colors" aria-label="Close preview">
+          <span class="text-xs font-medium text-neutral-300" id="stark-lightbox-counter">1 / 1</span>
+          <button type="button" id="stark-lightbox-close" class="w-9 h-9 rounded-lg bg-[#111111] border border-[#333333] text-white hover:bg-[#222222] flex items-center justify-center transition-colors" aria-label="Close preview">
             <span class="material-icons text-[20px]">close</span>
           </button>
         </div>
@@ -132,20 +180,11 @@
     `;
     document.body.appendChild(el);
 
-    el.addEventListener('click', (e) => {
-      if (e.target === el) closeLightbox();
-    });
+    el.addEventListener('click', (e) => { if (e.target === el) closeLightbox(); });
     el.querySelector('#stark-lightbox-close').addEventListener('click', closeLightbox);
-    el.querySelector('#stark-lightbox-prev').addEventListener('click', (e) => {
-      e.stopPropagation();
-      stepLightbox(-1);
-    });
-    el.querySelector('#stark-lightbox-next').addEventListener('click', (e) => {
-      e.stopPropagation();
-      stepLightbox(1);
-    });
+    el.querySelector('#stark-lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(-1); });
+    el.querySelector('#stark-lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(1); });
 
-    // Touch swipe inside lightbox
     let startX = 0;
     el.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
     el.addEventListener('touchend', (e) => {
@@ -209,7 +248,7 @@
     document.body.style.overflow = '';
   }
 
-  // Initialize every [data-stark-gallery] container on the page
+  // Initialize every Play Store-style [data-stark-gallery] container
   function initGalleries() {
     document.querySelectorAll('[data-stark-gallery]').forEach((gallery) => {
       if (gallery.dataset.galleryInit === '1') return;
@@ -227,9 +266,36 @@
       if (!track || !slides.length) return;
 
       const total = slides.length;
-      const images = slides.map(s => s.querySelector('img')?.getAttribute('src') || '');
+      const imageSlides = slides.filter(s => s.dataset.slideType !== 'video');
+      const imageSrcs = imageSlides.map(s => s.querySelector('img')?.getAttribute('src') || '');
       const title = gallery.dataset.title || 'Screenshot Preview';
       let index = 0;
+
+      // Save original video placeholder markup so we can stop playback when switching slides
+      const videoSlide = slides.find(s => s.dataset.slideType === 'video');
+      const videoOriginalHtml = videoSlide ? videoSlide.innerHTML : '';
+
+      function stopVideoIfPlaying() {
+        if (videoSlide && videoSlide.dataset.playing === '1') {
+          videoSlide.innerHTML = videoOriginalHtml;
+          videoSlide.dataset.playing = '0';
+          bindVideoPlay();
+        }
+      }
+
+      function bindVideoPlay() {
+        if (!videoSlide) return;
+        const playBtn = videoSlide.querySelector('.gallery-video-play-btn');
+        const startVideo = (e) => {
+          if (e) e.stopPropagation();
+          const embed = videoSlide.dataset.embed;
+          if (!embed) return;
+          videoSlide.dataset.playing = '1';
+          videoSlide.innerHTML = `<iframe src="${embed}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        };
+        if (playBtn) playBtn.addEventListener('click', startVideo);
+      }
+      bindVideoPlay();
 
       const indicators = [];
       if (indicatorsContainer && total > 1) {
@@ -238,11 +304,10 @@
           const dot = document.createElement('button');
           dot.type = 'button';
           dot.className = 'screenshot-carousel-indicator' + (i === 0 ? ' active' : '');
-          dot.setAttribute('aria-label', `Go to screenshot ${i + 1}`);
+          dot.setAttribute('aria-label', `Go to item ${i + 1}`);
           dot.addEventListener('click', (e) => {
             e.stopPropagation();
-            index = i;
-            update();
+            goTo(i);
           });
           indicatorsContainer.appendChild(dot);
           indicators.push(dot);
@@ -254,39 +319,36 @@
         if (counter) counter.textContent = `${index + 1} / ${total}`;
         indicators.forEach((dot, i) => dot.classList.toggle('active', i === index));
         thumbs.forEach((t, i) => t.classList.toggle('active', i === index));
+        if (zoomBtn) {
+          zoomBtn.style.display = slides[index].dataset.slideType === 'video' ? 'none' : 'flex';
+        }
       }
 
-      prevBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        index = (index - 1 + total) % total;
+      function goTo(newIndex) {
+        const next = (newIndex + total) % total;
+        if (next !== index) stopVideoIfPlaying();
+        index = next;
         update();
-      });
+      }
 
-      nextBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        index = (index + 1) % total;
-        update();
-      });
+      prevBtn?.addEventListener('click', (e) => { e.stopPropagation(); goTo(index - 1); });
+      nextBtn?.addEventListener('click', (e) => { e.stopPropagation(); goTo(index + 1); });
+      thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => goTo(i)));
 
-      thumbs.forEach((thumb, i) => {
-        thumb.addEventListener('click', () => {
-          index = i;
-          update();
-        });
-      });
-
-      slides.forEach((slide, i) => {
-        slide.addEventListener('click', () => {
-          openLightbox(images, i, title);
-        });
+      slides.forEach((slide) => {
+        if (slide.dataset.slideType === 'image') {
+          const imgIdx = Number(slide.dataset.imageIndex || 0);
+          slide.addEventListener('click', () => openLightbox(imageSrcs, imgIdx, title));
+        }
       });
 
       zoomBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
-        openLightbox(images, index, title);
+        const cur = slides[index];
+        const imgIdx = cur.dataset.slideType === 'image' ? Number(cur.dataset.imageIndex || 0) : 0;
+        openLightbox(imageSrcs, imgIdx, title);
       });
 
-      // Touch swipe support
       let startX = 0;
       let startY = 0;
       track.addEventListener('touchstart', (e) => {
@@ -297,14 +359,32 @@
         const dx = startX - e.changedTouches[0].clientX;
         const dy = startY - e.changedTouches[0].clientY;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-          if (dx > 0) index = (index + 1) % total;
-          else index = (index - 1 + total) % total;
-          update();
+          goTo(dx > 0 ? index + 1 : index - 1);
         }
       }, { passive: true });
 
       update();
     });
+  }
+
+  // Fetch admin-managed screenshots & optional YouTube video URL for a core game page
+  function hydrateGameMedia(gameId, wrapId, title, fallbackShots, fallbackVideoUrl) {
+    if (!window.db) {
+      setTimeout(() => hydrateGameMedia(gameId, wrapId, title, fallbackShots, fallbackVideoUrl), 350);
+      return;
+    }
+    window.db.collection('gameConfig').doc(gameId).get()
+      .then((doc) => {
+        if (!doc.exists) return;
+        const d = doc.data() || {};
+        const shots = Array.isArray(d.screenshots) && d.screenshots.length ? d.screenshots : fallbackShots;
+        const videoUrl = d.videoUrl || fallbackVideoUrl || '';
+        const wrap = document.getElementById(wrapId);
+        if (!wrap) return;
+        wrap.innerHTML = renderScreenshotGallery(shots, title, `${gameId}-gallery`, { videoUrl });
+        initGalleries();
+      })
+      .catch(() => {});
   }
 
   window.StarkComponents = {
@@ -315,6 +395,7 @@
     renderBreadcrumb,
     renderScreenshotGallery,
     initGalleries,
+    hydrateGameMedia,
     openLightbox,
     closeLightbox
   };

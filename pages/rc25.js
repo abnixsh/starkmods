@@ -27,17 +27,20 @@ window.fetchRc25ConfigBackground = function () {
           btn.href = window.rc25Config.link;
         }
 
-        // Live update screenshots gallery if admin configured custom screenshots
-        if (window.rc25Config.screenshots && window.rc25Config.screenshots.length) {
-          const wrap = document.getElementById('rc25-gallery-wrap');
-          if (wrap && window.StarkComponents) {
-            wrap.innerHTML = window.StarkComponents.renderScreenshotGallery(
-              window.rc25Config.screenshots,
-              'RC25 Patch',
-              'rc25-gallery'
-            );
-            window.StarkComponents.initGalleries();
-          }
+        // Live update Play Store-style video + screenshots gallery if admin configured custom media
+        const customShots = (Array.isArray(window.rc25Config.screenshots) && window.rc25Config.screenshots.length)
+          ? window.rc25Config.screenshots
+          : [1, 2, 3, 4].map(i => `assets/img/img_rc25_V8_${i}.jpg`);
+        const customVideo = window.rc25Config.videoUrl || '';
+        const wrap = document.getElementById('rc25-gallery-wrap');
+        if (wrap && window.StarkComponents && (Array.isArray(window.rc25Config.screenshots) && window.rc25Config.screenshots.length || customVideo)) {
+          wrap.innerHTML = window.StarkComponents.renderScreenshotGallery(
+            customShots,
+            'RC25 Patch',
+            'rc25-gallery',
+            { videoUrl: customVideo }
+          );
+          window.StarkComponents.initGalleries();
         }
       }
       window.rc25ConfigLoaded = true;
@@ -60,7 +63,7 @@ function Rc25Page() {
 
   const ui = window.StarkComponents;
   const breadcrumb = ui ? ui.renderBreadcrumb('RC25 Patch') : '';
-  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC25 Patch', 'rc25-gallery') : '';
+  const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC25 Patch', 'rc25-gallery', { videoUrl: (window.rc25Config && window.rc25Config.videoUrl) || '' }) : '';
 
   const adminControls = isAdmin ? `
     <div class="stark-card p-5">

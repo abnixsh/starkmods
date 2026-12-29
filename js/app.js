@@ -112,7 +112,49 @@
     }
   };
 
-  // --- 2. NAVIGATION DROPDOWN MENU (Reliable Hover + Click + Keyboard) ---
+  // --- 1c. THEME SWITCHER (Pure-Black AMOLED Dark <-> Crisp Light) ---
+  const THEME_KEY = 'stark_theme';
+
+  function applyTheme(theme) {
+    const mode = theme === 'light' ? 'light' : 'dark';
+    const html = document.documentElement;
+    html.setAttribute('data-theme', mode);
+    html.classList.toggle('dark', mode === 'dark');
+
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) meta.setAttribute('content', mode === 'light' ? '#FFFFFF' : '#000000');
+
+    const iconDesktop = document.getElementById('theme-icon');
+    const iconMobile = document.getElementById('theme-icon-mobile');
+    const labelMobile = document.getElementById('theme-label-mobile');
+    const btnDesktop = document.getElementById('theme-toggle');
+
+    // Icon shows the target mode user can switch to
+    if (iconDesktop) iconDesktop.textContent = mode === 'dark' ? 'light_mode' : 'dark_mode';
+    if (iconMobile) iconMobile.textContent = mode === 'dark' ? 'light_mode' : 'dark_mode';
+    if (labelMobile) labelMobile.textContent = mode === 'dark' ? 'Light Mode' : 'Dark Mode';
+    if (btnDesktop) btnDesktop.title = mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+  }
+
+  function initializeTheme() {
+    let saved = 'dark';
+    try {
+      saved = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    } catch (e) {}
+    applyTheme(saved);
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  }
+
+  window.applyTheme = applyTheme;
+  window.toggleTheme = toggleTheme;
+
+  // --- 2. NAVIGATION DROPDOWN MENU ---
   function setMobileMenuOpen(open) {
     const menu = document.getElementById('mobile-menu');
     const btn = document.getElementById('mobile-menu-button');
@@ -131,14 +173,14 @@
 
   function updateNavActive() {
     const path = location.pathname.replace(/\/$/, '') || '/';
-    document.querySelectorAll('.nav-dropdown-link').forEach((link) => {
+    document.querySelectorAll('.nav-dropdown-link[data-nav-path]').forEach((link) => {
       const linkPath = link.getAttribute('data-nav-path');
       link.classList.toggle('active', linkPath === path);
     });
   }
   window.updateNavActive = updateNavActive;
 
-  // --- 3. LEGACY CAROUSEL LOGIC (for any non-gallery carousels) ---
+  // --- 3. LEGACY CAROUSEL LOGIC ---
   function initializeCarousels() {
     document.querySelectorAll('.screenshot-carousel').forEach((carousel) => {
       if (carousel.dataset.carouselManaged === '1' || carousel.dataset.carouselInit === '1') return;
@@ -191,13 +233,17 @@
 
   // --- 4. INIT ON DOM LOAD ---
   document.addEventListener('DOMContentLoaded', () => {
-    // Enforce dark mode permanently
-    document.documentElement.classList.add('dark');
-    try { localStorage.removeItem('stark_theme_dark'); } catch (e) {}
-
+    initializeTheme();
     updateCartBadge();
     updateNavActive();
     if (window.updateAdminIcon) window.updateAdminIcon();
+
+    document.querySelectorAll('#theme-toggle, #theme-toggle-mobile').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTheme();
+      });
+    });
 
     // Prevent right-click / drag on images
     document.addEventListener('contextmenu', (e) => {
@@ -214,7 +260,7 @@
       }
     }, { capture: true });
 
-    // Dropdown menu button + safe hover support on fine-pointer desktops
+    // Dropdown menu button + desktop hover bridge
     const wrapper = document.getElementById('nav-menu-wrapper');
     const menuBtn = document.getElementById('mobile-menu-button');
     const menu = document.getElementById('mobile-menu');
@@ -223,11 +269,9 @@
     if (menuBtn && menu) {
       menuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isHidden = menu.classList.contains('hidden');
-        setMobileMenuOpen(isHidden);
+        setMobileMenuOpen(menu.classList.contains('hidden'));
       });
 
-      // Desktop hover support with close delay so cursor never loses menu
       if (wrapper && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         wrapper.addEventListener('mouseenter', () => {
           if (hoverCloseTimer) {
@@ -237,20 +281,16 @@
           setMobileMenuOpen(true);
         });
         wrapper.addEventListener('mouseleave', () => {
-          hoverCloseTimer = setTimeout(() => {
-            setMobileMenuOpen(false);
-          }, 180);
+          hoverCloseTimer = setTimeout(() => setMobileMenuOpen(false), 180);
         });
       }
 
-      // Close on outside click
       document.addEventListener('click', (e) => {
         if (!menu.classList.contains('hidden') && wrapper && !wrapper.contains(e.target)) {
           setMobileMenuOpen(false);
         }
       });
 
-      // Close on Escape
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
           setMobileMenuOpen(false);
@@ -258,35 +298,38 @@
         }
       });
 
-      // Close when clicking a link inside it
       menu.querySelectorAll('a[data-link]').forEach(link => {
         link.addEventListener('click', closeMobileMenu);
       });
     }
   });
 
-  // --- 5. YOUTUBE EMBED & VIDEO PREVIEW MODAL ---
-  window.getYoutubeEmbedUrl = function (url) {
+  // --- 5. YOUTUBE HELPERS & VIDEO PREVIEW MODAL ---
+  window.getYoutubeVideoId = function (url) {
     if (!url) return '';
     url = String(url).trim();
-    if (url.includes('youtube.com/embed/')) {
-      const id = url.split('embed/')[1].split('?')[0];
-      return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-    }
-    const matchShort = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,15})/);
-    if (matchShort) return `https://www.youtube-nocookie.com/embed/${matchShort[1]}?autoplay=1&rel=0`;
-    const matchWatch = url.match(/[?&]v=([a-zA-Z0-9_-]{6,15})/);
-    if (matchWatch) return `https://www.youtube-nocookie.com/embed/${matchWatch[1]}?autoplay=1&rel=0`;
-    const matchShorts = url.match(/shorts\/([a-zA-Z0-9_-]{6,15})/);
-    if (matchShorts) return `https://www.youtube-nocookie.com/embed/${matchShorts[1]}?autoplay=1&rel=0`;
-    if (/^[a-zA-Z0-9_-]{10,12}$/.test(url)) {
-      return `https://www.youtube-nocookie.com/embed/${url}?autoplay=1&rel=0`;
-    }
-    return url;
+    const embed = url.match(/youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{6,15})/);
+    if (embed) return embed[1];
+    const short = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,15})/);
+    if (short) return short[1];
+    const watch = url.match(/[?&]v=([a-zA-Z0-9_-]{6,15})/);
+    if (watch) return watch[1];
+    const shorts = url.match(/shorts\/([a-zA-Z0-9_-]{6,15})/);
+    if (shorts) return shorts[1];
+    const live = url.match(/live\/([a-zA-Z0-9_-]{6,15})/);
+    if (live) return live[1];
+    if (/^[a-zA-Z0-9_-]{10,12}$/.test(url)) return url;
+    return '';
+  };
+
+  window.getYoutubeEmbedUrl = function (url, autoplay) {
+    const id = window.getYoutubeVideoId(url);
+    if (!id) return url ? String(url).trim() : '';
+    return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1${autoplay === false ? '' : '&autoplay=1'}`;
   };
 
   window.openVideoPreview = function (videoUrl, title) {
-    const embedUrl = window.getYoutubeEmbedUrl(videoUrl);
+    const embedUrl = window.getYoutubeEmbedUrl(videoUrl, true);
     if (!embedUrl) {
       alert('No video preview available.');
       return;
@@ -296,7 +339,7 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'global-video-modal';
-      modal.className = 'fixed inset-0 z-[99999] bg-black/80 flex items-center justify-center p-3 sm:p-6';
+      modal.className = 'fixed inset-0 z-[99999] bg-black/85 flex items-center justify-center p-3 sm:p-6';
       modal.addEventListener('click', (e) => {
         if (e.target === modal) window.closeVideoPreview();
       });
@@ -316,7 +359,7 @@
             <span class="material-icons text-[18px]">close</span>
           </button>
         </div>
-        <div class="relative w-full aspect-video bg-[#1E1F22]">
+        <div class="relative w-full aspect-video bg-black">
           <iframe src="${embedUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
       </div>

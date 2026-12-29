@@ -13,6 +13,10 @@ function Rc20Page() {
   const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC20 Mod Menu', 'rc20-gallery') : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
+  if (ui && ui.hydrateGameMedia) {
+    setTimeout(() => ui.hydrateGameMedia('rc20', 'rc20-gallery-wrap', 'RC20 Mod Menu', screenshots, ''), 50);
+  }
+
   return `
   <div class="max-w-4xl mx-auto pb-8">
     ${breadcrumb}
@@ -45,7 +49,7 @@ function Rc20Page() {
         <h2 class="text-lg font-bold text-[#F2F3F5]">Gameplay Preview</h2>
         <span class="text-xs text-[#949BA4]">Click any image to enlarge</span>
       </div>
-      ${galleryHtml}
+      <div id="rc20-gallery-wrap">${galleryHtml}</div>
     </section>
 
     <!-- FEATURES & PLANS -->

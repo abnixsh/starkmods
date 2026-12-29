@@ -13,6 +13,10 @@ function RcSWIPEPage() {
   const galleryHtml = ui ? ui.renderScreenshotGallery(screenshots, 'RC SWIPE Realistic V1', 'rcswipe-gallery') : '';
   const feat = ui ? ui.createFeatureItem : (t) => `<li>${t}</li>`;
 
+  if (ui && ui.hydrateGameMedia) {
+    setTimeout(() => ui.hydrateGameMedia('rcswipe', 'rcswipe-gallery-wrap', 'RC SWIPE Realistic V1', screenshots, 'https://youtu.be/--gF9XH7EnE'), 50);
+  }
+
   return `
   <div class="max-w-4xl mx-auto pb-8">
     ${breadcrumb}
@@ -44,7 +48,7 @@ function RcSWIPEPage() {
         <h2 class="text-lg font-bold text-[#F2F3F5]">Gameplay Screenshots</h2>
         <span class="text-xs text-[#949BA4]">Click any image to enlarge</span>
       </div>
-      ${galleryHtml}
+      <div id="rcswipe-gallery-wrap">${galleryHtml}</div>
     </section>
 
     <!-- FEATURES & DOWNLOAD -->
